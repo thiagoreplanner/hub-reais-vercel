@@ -1253,7 +1253,7 @@
       }).join('');
     }
 
-// ================= EXPORTAÇÃO EM PDF EXECUTIVO (PADRAO A4 COM MARGENS) =================
+     // ================= EXPORTAÇÃO EM PDF EXECUTIVO (PADRAO A4 COM MARGENS) =================
     $('rel-pdf-btn').addEventListener('click', () => {
       const rel = STATE.relatorioAtual;
       if (!rel) return;
@@ -1263,13 +1263,13 @@
         const maxVal = Math.max(...itens.map(d => Number(d[keyVal]) || 0), 1);
         const hRow = 24;
         const hTot = itens.length * hRow + 8;
-        const wBar = wTot - wLabel - 56;
+        const wBar = Math.max(120, wTot - wLabel - 64);
         let s = `<svg viewBox="0 0 ${wTot} ${hTot}" style="width:100%;height:auto;display:block;font-family:'Nunito',sans-serif;">`;
         itens.forEach((it, i) => {
           const y = i * hRow + 4;
           const val = Number(it[keyVal]) || 0;
           const w = val > 0 ? Math.max(4, Math.round((val / maxVal) * wBar)) : 0;
-          const lbl = esc(String(it.label || it.nome || '').slice(0, Math.floor(wLabel / 6.3)));
+          const lbl = esc(String(it.label || it.nome || '').slice(0, Math.floor(wLabel / 6.4)));
           s += `<text x="0" y="${y + 13}" font-size="10.5" font-weight="600" fill="#334155">${lbl}</text>`;
           s += `<rect x="${wLabel}" y="${y + 2}" width="${wBar}" height="14" rx="3" fill="#f1f5f9"/>`;
           if (w > 0) {
@@ -1282,22 +1282,24 @@
 
       const svgDuplo = (itens, wTot, wLabel) => {
         if (!itens || !itens.length) return '<p style="color:#64748b;font-size:10.5px;margin:4px 0;">Sem dados registrados.</p>';
-        const maxEsc = Math.max(...itens.map(d => Math.max(d.imoveis || 0, d.leads || 0)), 1);
-        const hRow = 32;
-        const hTot = itens.length * hRow + 24;
-        const wBar = wTot - wLabel - 125;
+        const maxEsc = Math.max(...itens.map(d => Math.max(Number(d.imoveis) || 0, Number(d.leads) || 0)), 1);
+        const hRow = 34;
+        const hTot = itens.length * hRow + 26;
+        const wBar = Math.max(120, wTot - wLabel - 145);
         let s = `<svg viewBox="0 0 ${wTot} ${hTot}" style="width:100%;height:auto;display:block;font-family:'Nunito',sans-serif;">`;
         s += `<rect x="${wLabel}" y="2" width="10" height="10" rx="2" fill="#94a3b8"/><text x="${wLabel + 15}" y="11" font-size="10" font-weight="600" fill="#475569">Imóveis</text>`;
-        s += `<rect x="${wLabel + 74}" y="2" width="10" height="10" rx="2" fill="#1e3a5f"/><text x="${wLabel + 89}" y="11" font-size="10" font-weight="600" fill="#475569">Leads</text>`;
+        s += `<rect x="${wLabel + 76}" y="2" width="10" height="10" rx="2" fill="#1e3a5f"/><text x="${wLabel + 91}" y="11" font-size="10" font-weight="600" fill="#475569">Leads</text>`;
         itens.forEach((it, i) => {
-          const y = i * hRow + 22;
-          const wIm = it.imoveis > 0 ? Math.max(4, Math.round((it.imoveis / maxEsc) * wBar)) : 0;
-          const wLd = it.leads > 0 ? Math.max(4, Math.round((it.leads / maxEsc) * wBar)) : 0;
+          const imv = Number(it.imoveis) || 0;
+          const lds = Number(it.leads) || 0;
+          const y = i * hRow + 24;
+          const wIm = imv > 0 ? Math.max(4, Math.round((imv / maxEsc) * wBar)) : 0;
+          const wLd = lds > 0 ? Math.max(4, Math.round((lds / maxEsc) * wBar)) : 0;
           s += `<text x="0" y="${y + 14}" font-size="10.5" font-weight="600" fill="#334155">${esc(it.label)}</text>`;
           if (wIm > 0) s += `<rect x="${wLabel}" y="${y}" width="${wIm}" height="8" rx="2" fill="#94a3b8"/>`;
-          s += `<text x="${wLabel + wIm + 6}" y="${y + 7.5}" font-size="9.5" font-weight="600" fill="#64748b">${it.imoveis} imóveis</text>`;
+          s += `<text x="${wLabel + wIm + 6}" y="${y + 7.5}" font-size="9.5" font-weight="600" fill="#64748b">${imv} imóveis</text>`;
           if (wLd > 0) s += `<rect x="${wLabel}" y="${y + 11}" width="${wLd}" height="9" rx="2" fill="#1e3a5f"/>`;
-          s += `<text x="${wLabel + wLd + 6}" y="${y + 19}" font-size="9.5" font-weight="700" fill="#0f172a">${it.leads} leads</text>`;
+          s += `<text x="${wLabel + wLd + 6}" y="${y + 19}" font-size="9.5" font-weight="700" fill="#0f172a">${lds} leads</text>`;
         });
         return s + '</svg>';
       };
@@ -1308,7 +1310,7 @@
         const mE = 36, mD = 16, mT = 24, mB = 46;
         const wP = wTot - mE - mD, hP = hTot - mT - mB;
         const step = wP / itens.length;
-        const wCol = Math.max(6, Math.min(20, Math.floor(step * 0.64)));
+        const wCol = Math.max(6, Math.min(18, Math.floor(step * 0.62)));
         let s = `<svg viewBox="0 0 ${wTot} ${hTot}" style="width:100%;height:auto;display:block;font-family:'Nunito',sans-serif;">`;
         for (let g = 0; g <= 4; g++) {
           const frac = g / 4;
@@ -1337,34 +1339,34 @@
         <title>Relatorio_Desempenho_${esc(rel.corretorFormatado)}</title>
         <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
         <style>
-          @page { size: A4 portrait; margin: 14mm 15mm; }
+          @page { size: A4 portrait; margin: 12mm 14mm; }
           * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-          body { font-family: 'Nunito', sans-serif; color: #1e293b; background: #ffffff; margin: 0; padding: 24px 28px; font-size: 11px; line-height: 1.4; }
+          body { font-family: 'Nunito', sans-serif; color: #1e293b; background: #ffffff; margin: 0; padding: 20px; font-size: 11px; line-height: 1.4; }
           @media print {
-            body { padding: 0; }
+            body { padding: 0; margin: 0; }
           }
-          .header { border-bottom: 2px solid #1e3a5f; padding-bottom: 12px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+          .header { border-bottom: 2px solid #1e3a5f; padding-bottom: 11px; margin-bottom: 13px; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
           .header-brand { display: flex; align-items: center; gap: 14px; }
-          .logo-img { max-height: 54px; max-width: 120px; object-fit: contain; }
-          .sub { font-size: 11px; font-weight: 800; color: #1e3a5f; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 2px; }
-          .corretor-nome { font-size: 20px; font-weight: 800; color: #0f172a; margin: 0 0 2px 0; }
+          .logo-img { max-height: 52px; max-width: 120px; object-fit: contain; }
+          .sub { font-size: 10.5px; font-weight: 800; color: #1e3a5f; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 2px; }
+          .corretor-nome { font-size: 19px; font-weight: 800; color: #0f172a; margin: 0 0 2px 0; }
           .chamada { font-size: 10.5px; color: #475569; font-weight: 600; }
           .emissao { text-align: right; font-size: 10.5px; color: #334155; white-space: nowrap; }
-          .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 10px; break-inside: avoid; }
-          .kpi-card { background: #ffffff; border: 1px solid #e2e8f0; border-top: 3px solid #1e3a5f; border-radius: 7px; padding: 9px 12px; }
+          .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; break-inside: avoid; }
+          .kpi-card { background: #ffffff; border: 1px solid #e2e8f0; border-top: 3px solid #1e3a5f; border-radius: 7px; padding: 8px 11px; min-width: 0; }
           .kpi-label { font-size: 9px; text-transform: uppercase; color: #64748b; font-weight: 700; letter-spacing: 0.3px; margin-bottom: 3px; }
-          .kpi-value { font-size: 16px; font-weight: 800; color: #0f172a; }
+          .kpi-value { font-size: 15.5px; font-weight: 800; color: #0f172a; word-break: break-word; }
           .kpi-sub { font-size: 9.5px; color: #64748b; margin-top: 2px; }
-          .hub-strip { display: flex; flex-wrap: wrap; gap: 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 7px; padding: 8px 14px; margin-bottom: 16px; font-size: 10px; color: #334155; break-inside: avoid; }
-          .section { margin-bottom: 16px; break-inside: avoid; }
-          .section-lista { margin-bottom: 16px; }
-          .section-title { font-size: 12px; font-weight: 800; color: #1e3a5f; border-bottom: 1px solid #cbd5e1; padding-bottom: 5px; margin: 0 0 10px 0; text-transform: uppercase; letter-spacing: 0.3px; page-break-after: avoid; }
-          .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 7px; padding: 11px 14px; }
+          .hub-strip { display: flex; flex-wrap: wrap; gap: 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 7px; padding: 8px 14px; margin-bottom: 15px; font-size: 10px; color: #334155; break-inside: avoid; }
+          .section { margin-bottom: 15px; }
+          .section-card-only { margin-bottom: 15px; break-inside: avoid; }
+          .section-title { font-size: 12px; font-weight: 800; color: #1e3a5f; border-bottom: 1px solid #cbd5e1; padding-bottom: 5px; margin: 0 0 9px 0; text-transform: uppercase; letter-spacing: 0.3px; page-break-after: avoid; break-after: avoid; }
+          .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 7px; padding: 10px 12px; break-inside: avoid; }
           table.data { width: 100%; border-collapse: collapse; font-size: 10.5px; margin-top: 8px; }
           table.data thead { display: table-header-group; }
           table.data tr { break-inside: avoid; }
-          table.data th { background: #f1f5f9; color: #334155; font-weight: 700; text-align: left; padding: 6px 9px; border-bottom: 1px solid #cbd5e1; }
-          table.data td { padding: 6px 9px; border-bottom: 1px solid #f1f5f9; color: #1e293b; vertical-align: top; }
+          table.data th { background: #f1f5f9; color: #334155; font-weight: 700; text-align: left; padding: 5px 8px; border-bottom: 1px solid #cbd5e1; }
+          table.data td { padding: 5px 8px; border-bottom: 1px solid #f1f5f9; color: #1e293b; vertical-align: top; }
           table.data tr:nth-child(even) td { background: #fafbfc; }
           .num { text-align: right !important; }
           .sub-linha { font-size: 9.5px; color: #64748b; margin-top: 2px; }
@@ -1393,14 +1395,14 @@
           <span><strong>Ritmo:</strong> ${esc(rel.funilRitmo)}</span>
         </div>
 
-        <div class="section">
+        <div class="section-card-only">
           <div class="section-title">1. Bairros com maior quantidade de leads</div>
           <div class="card">${svgBarras(rel.bairros, 'leads', '#1e3a5f', 680, 145)}</div>
         </div>
 
         <div class="section">
           <div class="section-title">2. Desempenho por Finalidade</div>
-          <div class="card">${svgDuplo(rel.finalidade, 680, 135)}</div>
+          <div class="card">${svgDuplo(rel.finalidade, 680, 130)}</div>
           <table class="data">
             <thead><tr><th>Finalidade</th><th class="num">Imóveis</th><th class="num">Leads</th><th class="num">Leads/Imóveis</th></tr></thead>
             <tbody>${rel.finalidade.map(r => `<tr><td>${esc(r.label)}</td><td class="num">${r.imoveis}</td><td class="num"><strong>${r.leads}</strong></td><td class="num">${r.imoveis > 0 ? (r.leads / r.imoveis).toFixed(1).replace('.', ',') : '0,0'}</td></tr>`).join('')}</tbody>
@@ -1409,7 +1411,7 @@
 
         <div class="section">
           <div class="section-title">3. Eficiência por Faixa de Leads</div>
-          <div class="card">${svgDuplo(rel.faixaLeads, 680, 155)}</div>
+          <div class="card">${svgDuplo(rel.faixaLeads, 680, 150)}</div>
           <table class="data">
             <thead><tr><th>Faixa de Leads</th><th class="num">Imóveis</th><th class="num">% Cart.</th><th class="num">Leads</th></tr></thead>
             <tbody>${rel.faixaLeads.map(r => `<tr><td>${esc(r.label)}</td><td class="num">${r.imoveis}</td><td class="num">${rel.totalImoveis > 0 ? ((r.imoveis / rel.totalImoveis) * 100).toFixed(1).replace('.', ',') + '%' : '0,0%'}</td><td class="num"><strong>${r.leads}</strong></td></tr>`).join('')}</tbody>
@@ -1418,31 +1420,31 @@
 
         <div class="section">
           <div class="section-title">4. Distribuição por Faixa de Valor (Venda)</div>
-          <div class="card">${svgDuplo(rel.faixaValor, 680, 175)}</div>
+          <div class="card">${svgDuplo(rel.faixaValor, 680, 170)}</div>
           <table class="data">
             <thead><tr><th>Faixa de Valor</th><th class="num">Imóveis</th><th class="num">Leads</th><th class="num">Leads/Imóveis</th></tr></thead>
             <tbody>${rel.faixaValor.map(r => `<tr><td>${esc(r.label)}</td><td class="num">${r.imoveis}</td><td class="num"><strong>${r.leads}</strong></td><td class="num">${r.imoveis > 0 ? (r.leads / r.imoveis).toFixed(1).replace('.', ',') : '0,0'}</td></tr>`).join('')}</tbody>
           </table>
         </div>
 
-        <div class="section">
+        <div class="section-card-only">
           <div class="section-title">5. Leads nos Últimos 30 Dias</div>
           <div class="card">${svg30Dias(rel.leads30Dias, 690, 230)}</div>
         </div>
 
-        <div class="section-lista">
+        <div class="section">
           <div class="section-title">Destaques — ${rel.top20Imoveis.length} Imóveis com Mais Leads</div>
           <table class="data">
             <thead><tr><th style="width:32px;text-align:center;">#</th><th>Imóvel e Detalhes</th><th class="num">Leads</th></tr></thead>
             <tbody>${rel.top20Imoveis.map((it, idx) => {
               const loc = [it.endereco, it.numero ? 'nº ' + it.numero : '', it.complemento, it.bairro ? '(' + it.bairro + ')' : ''].filter(Boolean).join(', ');
-              const det = [it.tipo, it.finalidade, it.quartos ? it.quartos + ' quartos' : '', it.areaUtil ? it.areaUtil + ' m²' : '', it.preco].filter(Boolean).join(' • ');
+              const det = [it.tipo, it.finalidade, it.quartos ? `${it.quartos} quartos` : '', it.areaUtil ? `${it.areaUtil} m²` : '', it.preco].filter(Boolean).join(' • ');
               return `<tr><td style="text-align:center;font-weight:700;color:#64748b;">${idx + 1}</td><td><div><strong>${esc(it.nome)}</strong> ${it.codigo ? `<span style="color:#64748b;font-size:9.5px;">[${esc(it.codigo)}]</span>` : ''}</div>${loc ? `<div class="sub-linha">${esc(loc)}</div>` : ''}${det ? `<div class="sub-linha">${esc(det)}</div>` : ''}</td><td class="num"><strong>${it.leads}</strong></td></tr>`;
             }).join('')}</tbody>
           </table>
         </div>
 
-        <div class="section">
+        <div class="section-card-only">
           <div class="section-title">6. Imóveis com maior quantidade de leads</div>
           <div class="card">${svgBarras(rel.top20Imoveis.slice(0, 10), 'leads', '#2b547e', 680, 250)}</div>
         </div>
