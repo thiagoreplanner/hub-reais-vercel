@@ -57,7 +57,120 @@ function avaliarPrecoEFinalidade(valor, contextoTexto) {
         return {
           finalidade: 'Venda e Aluguel',
           precoNumerico: maxV,
-          precoFormatado: `R$ ${Math.round(minV).toLocaleString('pt-BR')} ou R$ ${Math.round(maxV).toLocaleString('pt-BR')}` }; } } }  const num = parseNumero(texto); if (num === null) return { finalidade: '', precoNumerico: null, precoFormatado: texto }; if (num <= 0.1) return { finalidade: '', precoNumerico: null, precoFormatado: '' };  const ctx = String(contextoTexto \vert{}\vert{} '').toLowerCase(); const indicaAluguel = /\b(aluguel\vert{}locacao\vert{}locação\vert{}loc-)\b/i.test(ctx); const finalidade = (indicaAluguel \vert{}\vert{} num <= 30000) ? 'Aluguel' : 'Venda'; return { finalidade, precoNumerico: num, precoFormatado: `R$ ${Math.round(num).toLocaleString('pt-BR')}` }; }  function classificarFaixaLeads(leads) { if (leads === 0) return '0 leads'; if (leads === 1) return '1 lead'; if (leads <= 3) return '2 a 3 leads'; if (leads <= 5) return '4 a 5 leads'; if (leads <= 10) return '6 a 10 leads'; return 'Acima de 10 leads'; }  function classificarFaixaValor(precoNum, finalidade) { if (finalidade === 'Aluguel') return null; if (!precoNum \vert{}\vert{} precoNum <= 0) return 'Sem valor'; if (precoNum <= 200000) return 'Até R$ 200 mil'; if (precoNum <= 350000) return 'R$ 200 mil a R$ 350 mil'; if (precoNum <= 500000) return 'R$ 350 mil a R$ 500 mil'; if (precoNum <= 1000000) return 'R$ 500 mil a R$ 1 milhão'; if (precoNum <= 5000000) return 'R$ 1 milhão a R$ 5 milhões'; return 'Acima de R$ 5 milhões'; }  function formatarNomeCorretor(nome) { const limpo = String(nome \vert{}\vert{} '').trim().replace(/\s+/g, ' '); if (!limpo) return ''; const siglas = ['LTDA', 'ME', 'EPP', 'EIRELI', 'S/A', 'SA', 'CIA', 'II', 'III', 'IV']; const preposicoes = ['da', 'das', 'de', 'do', 'dos', 'e', 'em', 'na', 'nas', 'no', 'nos', 'para', 'por', 'com']; const idxHifen = limpo.indexOf('-'); let prefixo = ''; let resto = limpo; if (idxHifen > 0) { prefixo = limpo.slice(0, idxHifen).trim().toUpperCase(); resto = limpo.slice(idxHifen + 1).trim(); } const formatarParte = (txt, aposHifen) => txt.split(' ').map((p, idx) => { if (p === '&') return '&'; const semPont = p.replace(/^[^\wÀ-ÿ]+\vert{}[^\wÀ-ÿ]+$/g, '').toUpperCase(); if (siglas.includes(semPont)) return p.toUpperCase(); const low = p.toLowerCase(); if ((idx > 0 \vert{}\vert{} aposHifen) && preposicoes.includes(low)) return low; if (p === p.toUpperCase() && p.length > 1) return p.charAt(0).toUpperCase() + p.slice(1).toLowerCase(); return p.charAt(0).toUpperCase() + p.slice(1); }).join(' '); return idxHifen > 0 ? `${prefixo} - ${formatarParte(resto, true)}` : formatarParte(limpo, false); }  module.exports = async function handler(req, res) { res.setHeader('Cache-Control', 'no-store, max-age=0');  const senhaEsperada = process.env.DASHBOARD_PASSWORD; const senhaRecebida = req.headers['x-dashboard-password'] \vert{}\vert{} (req.body && req.body.password) \vert{}\vert{} '';  if (!senhaEsperada) { return res.status(500).json({ error: 'DASHBOARD_PASSWORD não configurada no servidor.' }); } if (senhaRecebida !== senhaEsperada) { return res.status(401).json({ error: 'Senha inválida.' }); }  try { const auth = new google.auth.GoogleAuth({ credentials: { client_email: process.env.GOOGLE_CLIENT_EMAIL, private_key: (process.env.GOOGLE_PRIVATE_KEY \vert{}\vert{} '').replace(/\\n/g, '\n') }, scopes: ['https://www.googleapis.com/auth/spreadsheets.readonly'] });  const sheets = google.sheets({ version: 'v4', auth }); const spreadsheetId = process.env.GOOGLE_SHEET_ID;  // Modo Relatório Individual de Corretor if (req.query && req.query.mode === 'relatorio') { const corretorSel = String(req.query.corretor \vert{}\vert{} '').trim(); const dataIniStr = String(req.query.dataIni \vert{}\vert{} '').trim(); const dataFimStr = String(req.query.dataFim \vert{}\vert{} '').trim();  const meta = await sheets.spreadsheets.get({ spreadsheetId, fields: 'sheets.properties.title' }); const titulosAbas = (meta.data.sheets \vert{}\vert{} []).map(s => s.properties.title);  const alvoNorm = norm(corretorSel); const abaCorretorNome = titulosAbas.find(t => norm(t) === alvoNorm) \vert{}\vert{} titulosAbas.find(t => alvoNorm.startsWith(norm(t)) \vert{}\vert{} norm(t).startsWith(alvoNorm.slice(0, 28)));  const ranges = [ 'HUB!A2:Q', 'Dados!A1:Z', 'Logo!A1:C', 'Leads por Corretor!A4:F' ]; if (abaCorretorNome) { ranges.push(`'${abaCorretorNome.replace(/'/g, "''")}'!A5:J`);
+          precoFormatado: 'R$ ' + Math.round(minV).toLocaleString('pt-BR') + ' ou R$ ' + Math.round(maxV).toLocaleString('pt-BR')
+        };
+      }
+    }
+  }
+
+  const num = parseNumero(texto);
+  if (num === null) return { finalidade: '', precoNumerico: null, precoFormatado: texto };
+  if (num <= 0.1) return { finalidade: '', precoNumerico: null, precoFormatado: '' };
+
+  const ctx = String(contextoTexto || '').toLowerCase();
+  const indicaAluguel = /\b(aluguel|locacao|locação|loc-)\b/i.test(ctx);
+  const finalidade = (indicaAluguel || num <= 30000) ? 'Aluguel' : 'Venda';
+  return {
+    finalidade: finalidade,
+    precoNumerico: num,
+    precoFormatado: 'R$ ' + Math.round(num).toLocaleString('pt-BR')
+  };
+}
+
+function classificarFaixaLeads(leads) {
+  if (leads === 0) return '0 leads';
+  if (leads === 1) return '1 lead';
+  if (leads <= 3) return '2 a 3 leads';
+  if (leads <= 5) return '4 a 5 leads';
+  if (leads <= 10) return '6 a 10 leads';
+  return 'Acima de 10 leads';
+}
+
+function classificarFaixaValor(precoNum, finalidade) {
+  if (finalidade === 'Aluguel') return null;
+  if (!precoNum || precoNum <= 0) return 'Sem valor';
+  if (precoNum <= 200000) return 'Até R$ 200 mil';
+  if (precoNum <= 350000) return 'R$ 200 mil a R$ 350 mil';
+  if (precoNum <= 500000) return 'R$ 350 mil a R$ 500 mil';
+  if (precoNum <= 1000000) return 'R$ 500 mil a R$ 1 milhão';
+  if (precoNum <= 5000000) return 'R$ 1 milhão a R$ 5 milhões';
+  return 'Acima de R$ 5 milhões';
+}
+
+function formatarNomeCorretor(nome) {
+  const limpo = String(nome || '').trim().replace(/\s+/g, ' ');
+  if (!limpo) return '';
+  const siglas = ['LTDA', 'ME', 'EPP', 'EIRELI', 'S/A', 'SA', 'CIA', 'II', 'III', 'IV'];
+  const preposicoes = ['da', 'das', 'de', 'do', 'dos', 'e', 'em', 'na', 'nas', 'no', 'nos', 'para', 'por', 'com'];
+  const idxHifen = limpo.indexOf('-');
+  let prefixo = '';
+  let resto = limpo;
+  if (idxHifen > 0) {
+    prefixo = limpo.slice(0, idxHifen).trim().toUpperCase();
+    resto = limpo.slice(idxHifen + 1).trim();
+  }
+  const formatarParte = (txt, aposHifen) =>
+    txt.split(' ').map((p, idx) => {
+      if (p === '&') return '&';
+      const semPont = p.replace(/^[^\wÀ-ÿ]+|[^\wÀ-ÿ]+$/g, '').toUpperCase();
+      if (siglas.includes(semPont)) return p.toUpperCase();
+      const low = p.toLowerCase();
+      if ((idx > 0 || aposHifen) && preposicoes.includes(low)) return low;
+      if (p === p.toUpperCase() && p.length > 1) return p.charAt(0).toUpperCase() + p.slice(1).toLowerCase();
+      return p.charAt(0).toUpperCase() + p.slice(1);
+    }).join(' ');
+  return idxHifen > 0 ? prefixo + ' - ' + formatarParte(resto, true) : formatarParte(limpo, false);
+}
+
+module.exports = async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store, max-age=0');
+
+  const senhaEsperada = process.env.DASHBOARD_PASSWORD;
+  const senhaRecebida = req.headers['x-dashboard-password'] || (req.body && req.body.password) || '';
+
+  if (!senhaEsperada) {
+    return res.status(500).json({ error: 'DASHBOARD_PASSWORD não configurada no servidor.' });
+  }
+  if (senhaRecebida !== senhaEsperada) {
+    return res.status(401).json({ error: 'Senha inválida.' });
+  }
+
+  try {
+    const auth = new google.auth.GoogleAuth({
+      credentials: {
+        client_email: process.env.GOOGLE_CLIENT_EMAIL,
+        private_key: (process.env.GOOGLE_PRIVATE_KEY || '').replace(/\\n/g, '\n')
+      },
+      scopes: ['https://www.googleapis.com/auth/spreadsheets.readonly']
+    });
+
+    const sheets = google.sheets({ version: 'v4', auth });
+    const spreadsheetId = process.env.GOOGLE_SHEET_ID;
+
+    if (req.query && req.query.mode === 'relatorio') {
+      const corretorSel = String(req.query.corretor || '').trim();
+      const dataIniStr = String(req.query.dataIni || '').trim();
+      const dataFimStr = String(req.query.dataFim || '').trim();
+
+      const meta = await sheets.spreadsheets.get({
+        spreadsheetId,
+        fields: 'sheets.properties.title'
+      });
+      const titulosAbas = (meta.data.sheets || []).map(s => s.properties.title);
+
+      const alvoNorm = norm(corretorSel);
+      const abaCorretorNome = titulosAbas.find(t => norm(t) === alvoNorm)
+        || titulosAbas.find(t => alvoNorm.startsWith(norm(t)) || norm(t).startsWith(alvoNorm.slice(0, 28)));
+
+      const ranges = [
+        'HUB!A2:Q',
+        'Dados!A1:Z',
+        'Logo!A1:C',
+        'Leads por Corretor!A4:F'
+      ];
+      if (abaCorretorNome) {
+        const abaEscapada = abaCorretorNome.split("'").join("''");
+        ranges.push("'" + abaEscapada + "'!A5:J");
       }
 
       const batch = await sheets.spreadsheets.values.batchGet({ spreadsheetId, ranges });
@@ -68,7 +181,6 @@ function avaliarPrecoEFinalidade(valor, contextoTexto) {
       const leadsCorrRows = (vr[3] && vr[3].values) || [];
       const abaCorrRows = (vr[4] && vr[4].values) || [];
 
-      // 1. Dados do HUB para o corretor (Colunas A..Q)
       let dadosHub = null;
       for (let i = 1; i < hubRows.length; i++) {
         const r = hubRows[i];
@@ -83,7 +195,6 @@ function avaliarPrecoEFinalidade(valor, contextoTexto) {
         }
       }
 
-      // 2. Logo do corretor na aba Logo (Col A = Nome, Col C = URL)
       let logoUrl = '';
       for (let i = 0; i < logoRows.length; i++) {
         if (norm(logoRows[i][0]) === alvoNorm) {
@@ -93,14 +204,13 @@ function avaliarPrecoEFinalidade(valor, contextoTexto) {
         }
       }
 
-      // 3. Carteira de imóveis da aba do corretor (linha 6 em diante -> índice 1 em A5:J)
       const mapaImoveis = new Map();
       for (let i = 1; i < abaCorrRows.length; i++) {
         const r = abaCorrRows[i];
         const cod = limparCodigo(r[0]);
         const nome = String(r[1] || '').trim();
         if (!cod && !nome) continue;
-        const aval = avaliarPrecoEFinalidade(r[7], `${cod}${nome}`);
+        const aval = avaliarPrecoEFinalidade(r[7], cod + ' ' + nome);
         const item = {
           codigo: cod,
           nome: nome || cod,
@@ -119,7 +229,6 @@ function avaliarPrecoEFinalidade(valor, contextoTexto) {
         if (cod) mapaImoveis.set(cod, item);
       }
 
-      // 4. Contagem de leads no período (via aba Dados) e série dos últimos 30 dias
       const dtIni = converterData(dataIniStr);
       const dtFim = converterData(dataFimStr);
       if (dtIni) dtIni.setHours(0, 0, 0, 0);
@@ -130,7 +239,7 @@ function avaliarPrecoEFinalidade(valor, contextoTexto) {
       const hoje = new Date();
       for (let d = 29; d >= 0; d--) {
         const dt = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - d);
-        const chaveDia = `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}`;
+        const chaveDia = String(dt.getDate()).padStart(2, '0') + '/' + String(dt.getMonth() + 1).padStart(2, '0');
         mapa30Dias.set(chaveDia, 0);
       }
 
@@ -149,10 +258,11 @@ function avaliarPrecoEFinalidade(valor, contextoTexto) {
             const dt = converterData(r[idxData]);
             if (!dt) continue;
 
-            // Série últimos 30 dias (independente do filtro, como no Relatório.gs)
-            const diffDias = Math.floor((new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate()) - new Date(dt.getFullYear(), dt.getMonth(), dt.getDate())) / 86400000);
+            const diffDias = Math.floor(
+              (new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate()) - new Date(dt.getFullYear(), dt.getMonth(), dt.getDate())) / 86400000
+            );
             if (diffDias >= 0 && diffDias < 30) {
-              const chaveDia = `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}`;
+              const chaveDia = String(dt.getDate()).padStart(2, '0') + '/' + String(dt.getMonth() + 1).padStart(2, '0');
               if (mapa30Dias.has(chaveDia)) {
                 mapa30Dias.set(chaveDia, mapa30Dias.get(chaveDia) + 1);
               }
@@ -168,7 +278,6 @@ function avaliarPrecoEFinalidade(valor, contextoTexto) {
         }
       }
 
-      // Fallback para "Leads por Corretor" se não houver período ou aba Dados
       if (!usouDados || (!dtIni && !dtFim && mapaLeadsPorCod.size === 0)) {
         mapaLeadsPorCod.clear();
         for (let i = 1; i < leadsCorrRows.length; i++) {
@@ -181,7 +290,6 @@ function avaliarPrecoEFinalidade(valor, contextoTexto) {
         }
       }
 
-      // Vincula leads aos imóveis da carteira
       mapaLeadsPorCod.forEach((qtd, cod) => {
         const im = mapaImoveis.get(cod) || mapaImoveis.get(cod.replace(/^0+/, ''));
         if (im) {
@@ -189,7 +297,78 @@ function avaliarPrecoEFinalidade(valor, contextoTexto) {
         } else {
           mapaImoveis.set(cod, {
             codigo: cod,
-            nome: `Imóvel ${cod}`, tipo: '', bairro: 'Não informado', endereco: '', numero: '', complemento: '', preco: '', precoNumerico: null, finalidade: 'Venda', quartos: '', areaUtil: '', leads: qtd }); } });  const todosImoveis = Array.from(mapaImoveis.values()); const totalImoveis = todosImoveis.length; const totalLeads = todosImoveis.reduce((acc, it) => acc + it.leads, 0);  // Agregações: Bairros, Finalidade, Faixa de Leads, Faixa de Valor const mapBairros = new Map(); const mapFinalidade = new Map(); const mapFaixaLeads = new Map(); const mapFaixaValor = new Map();  todosImoveis.forEach(im => { if (im.leads > 0 && im.bairro) { mapBairros.set(im.bairro, (mapBairros.get(im.bairro) \vert{}\vert{} 0) + im.leads); } const fin = im.finalidade \vert{}\vert{} 'Venda'; if (!mapFinalidade.has(fin)) mapFinalidade.set(fin, { label: fin, imoveis: 0, leads: 0 }); mapFinalidade.get(fin).imoveis += 1; mapFinalidade.get(fin).leads += im.leads;  const fLeads = classificarFaixaLeads(im.leads); if (!mapFaixaLeads.has(fLeads)) mapFaixaLeads.set(fLeads, { label: fLeads, imoveis: 0, leads: 0 }); mapFaixaLeads.get(fLeads).imoveis += 1; mapFaixaLeads.get(fLeads).leads += im.leads;  const fValor = classificarFaixaValor(im.precoNumerico, fin); if (fValor) { if (!mapFaixaValor.has(fValor)) mapFaixaValor.set(fValor, { label: fValor, imoveis: 0, leads: 0 }); mapFaixaValor.get(fValor).imoveis += 1; mapFaixaValor.get(fValor).leads += im.leads; } });  const bairros = Array.from(mapBairros.entries()) .map(([label, leads]) => ({ label, leads })) .sort((a, b) => b.leads - a.leads) .slice(0, 10);  const finalidade = Array.from(mapFinalidade.values()).filter(r => r.imoveis > 0 \vert{}\vert{} r.leads > 0);  const ordemFaixaLeads = ['0 leads', '1 lead', '2 a 3 leads', '4 a 5 leads', '6 a 10 leads', 'Acima de 10 leads']; const faixaLeads = ordemFaixaLeads .map(k => mapFaixaLeads.get(k)) .filter(Boolean);  const ordemFaixaValor = [ 'Até R$ 200 mil', 'R$ 200 mil a R$ 350 mil', 'R$ 350 mil a R$ 500 mil', 'R$ 500 mil a R$ 1 milhão', 'R$ 1 milhão a R$ 5 milhões', 'Acima de R$ 5 milhões', 'Sem valor' ]; const faixaValor = ordemFaixaValor .map(k => mapFaixaValor.get(k)) .filter(Boolean);  const leads30Dias = Array.from(mapa30Dias.entries()).map(([data, leads]) => ({ data, leads })); const vals30 = leads30Dias.map(d => d.leads); const somaUlt = n => vals30.slice(-n).reduce((a, b) => a + b, 0); const funilRitmo = `${somaUlt(30)} leads em 30 dias | ${somaUlt(15)} leads em 15 dias \vert{}${somaUlt(7)} leads em 7 dias`;
+            nome: 'Imóvel ' + cod,
+            tipo: '',
+            bairro: 'Não informado',
+            endereco: '',
+            numero: '',
+            complemento: '',
+            preco: '',
+            precoNumerico: null,
+            finalidade: 'Venda',
+            quartos: '',
+            areaUtil: '',
+            leads: qtd
+          });
+        }
+      });
+
+      const todosImoveis = Array.from(mapaImoveis.values());
+      const totalImoveis = todosImoveis.length;
+      const totalLeads = todosImoveis.reduce((acc, it) => acc + it.leads, 0);
+
+      const mapBairros = new Map();
+      const mapFinalidade = new Map();
+      const mapFaixaLeads = new Map();
+      const mapFaixaValor = new Map();
+
+      todosImoveis.forEach(im => {
+        if (im.leads > 0 && im.bairro) {
+          mapBairros.set(im.bairro, (mapBairros.get(im.bairro) || 0) + im.leads);
+        }
+        const fin = im.finalidade || 'Venda';
+        if (!mapFinalidade.has(fin)) mapFinalidade.set(fin, { label: fin, imoveis: 0, leads: 0 });
+        mapFinalidade.get(fin).imoveis += 1;
+        mapFinalidade.get(fin).leads += im.leads;
+
+        const fLeads = classificarFaixaLeads(im.leads);
+        if (!mapFaixaLeads.has(fLeads)) mapFaixaLeads.set(fLeads, { label: fLeads, imoveis: 0, leads: 0 });
+        mapFaixaLeads.get(fLeads).imoveis += 1;
+        mapFaixaLeads.get(fLeads).leads += im.leads;
+
+        const fValor = classificarFaixaValor(im.precoNumerico, fin);
+        if (fValor) {
+          if (!mapFaixaValor.has(fValor)) mapFaixaValor.set(fValor, { label: fValor, imoveis: 0, leads: 0 });
+          mapFaixaValor.get(fValor).imoveis += 1;
+          mapFaixaValor.get(fValor).leads += im.leads;
+        }
+      });
+
+      const bairros = Array.from(mapBairros.entries())
+        .map(([label, leads]) => ({ label, leads }))
+        .sort((a, b) => b.leads - a.leads)
+        .slice(0, 10);
+
+      const finalidade = Array.from(mapFinalidade.values()).filter(r => r.imoveis > 0 || r.leads > 0);
+
+      const ordemFaixaLeads = ['0 leads', '1 lead', '2 a 3 leads', '4 a 5 leads', '6 a 10 leads', 'Acima de 10 leads'];
+      const faixaLeads = ordemFaixaLeads.map(k => mapFaixaLeads.get(k)).filter(Boolean);
+
+      const ordemFaixaValor = [
+        'Até R$ 200 mil',
+        'R$ 200 mil a R$ 350 mil',
+        'R$ 350 mil a R$ 500 mil',
+        'R$ 500 mil a R$ 1 milhão',
+        'R$ 1 milhão a R$ 5 milhões',
+        'Acima de R$ 5 milhões',
+        'Sem valor'
+      ];
+      const faixaValor = ordemFaixaValor.map(k => mapFaixaValor.get(k)).filter(Boolean);
+
+      const leads30Dias = Array.from(mapa30Dias.entries()).map(([data, leads]) => ({ data, leads }));
+      const vals30 = leads30Dias.map(d => d.leads);
+      const somaUlt = n => vals30.slice(-n).reduce((a, b) => a + b, 0);
+      const funilRitmo = somaUlt(30) + ' leads em 30 dias | ' + somaUlt(15) + ' leads em 15 dias | ' + somaUlt(7) + ' leads em 7 dias';
 
       const top20Imoveis = todosImoveis
         .filter(it => it.leads > 0)
@@ -205,7 +384,7 @@ function avaliarPrecoEFinalidade(valor, contextoTexto) {
         totalImoveis,
         totalLeads,
         mediaLeads: totalImoveis > 0 ? (totalLeads / totalImoveis).toFixed(1).replace('.', ',') : '0,0',
-        bairroDestaque: bairros.length > 0 ? `${bairros[0].label} (${bairros[0].leads} leads)` : '—',
+        bairroDestaque: bairros.length > 0 ? bairros[0].label + ' (' + bairros[0].leads + ' leads)' : '—',
         bairros,
         finalidade,
         faixaLeads,
@@ -215,7 +394,6 @@ function avaliarPrecoEFinalidade(valor, contextoTexto) {
       });
     }
 
-    // Modo Padrão: carrega HUB (A2:Q, Cotas >= 50), Leads por Bairro e Leads por Corretor
     const batch = await sheets.spreadsheets.values.batchGet({
       spreadsheetId,
       ranges: [
@@ -242,7 +420,6 @@ function avaliarPrecoEFinalidade(valor, contextoTexto) {
         return cotaNum !== null && cotaNum >= 50;
       });
 
-    // Lista única de corretores para o seletor da aba Relatório
     const setCorretores = new Set();
     hubRows.forEach(r => { if (r[0]) setCorretores.add(String(r[0]).trim()); });
     corretorRaw.slice(1).forEach(r => { if (r[0] && norm(r[0]) !== 'total') setCorretores.add(String(r[0]).trim()); });
