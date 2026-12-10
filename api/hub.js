@@ -14,12 +14,6 @@ function limparCodigo(val) {
   return String(val).replace(/^-\s*/, '').trim();
 }
 
-// "00123", "- 123" e "123" são o mesmo imóvel
-function chaveCodigo(val) {
-  const cod = limparCodigo(val).toUpperCase();
-  return cod.replace(/^0+(?=.)/, '');
-}
-
 // A Vercel roda em UTC; sem isto, depois das 21h o servidor já está no dia seguinte
 function hojeNoBrasil() {
   const iso = new Intl.DateTimeFormat('en-CA', {
@@ -92,13 +86,18 @@ function avaliarPrecoEFinalidade(valor, contextoTexto) {
   };
 }
 
+const FAIXAS_LEADS = [
+  [1, '1 lead'],
+  [5, 'Entre 2 a 5 leads'],
+  [10, 'Entre 6 a 10 leads'],
+  [25, 'Entre 11 a 25 leads'],
+  [50, 'Entre 26 a 50 leads'],
+  [100, 'Entre 51 a 100 leads'],
+  [Infinity, 'Mais de 100 leads']
+];
+
 function classificarFaixaLeads(leads) {
-  if (leads === 0) return '0 leads';
-  if (leads === 1) return '1 lead';
-  if (leads <= 3) return '2 a 3 leads';
-  if (leads <= 5) return '4 a 5 leads';
-  if (leads <= 10) return '6 a 10 leads';
-  return 'Acima de 10 leads';
+  return FAIXAS_LEADS.find(f => leads <= f[0])[1];
 }
 
 function classificarFaixaValor(precoNum, finalidade) {
@@ -195,6 +194,10 @@ module.exports = async function handler(req, res) {
         ranges.push("'" + abaEscapada + "'!A5:J");
       }
 
+      if (!abaCorretorNome) {
+        return res.status(404).json({ error: 'Não há aba de imóveis para "' + corretorSel + '" na planilha.' });
+      }
+
       const batch = await sheets.spreadsheets.values.batchGet({ spreadsheetId, ranges });
       const vr = batch.data.valueRanges || [];
       const hubRows = (vr[0] && vr[0].values) || [];
@@ -248,7 +251,7 @@ module.exports = async function handler(req, res) {
           areaUtil: String(r[9] || '').trim(),
           leads: 0
         };
-        mapaImoveis.set(chaveCodigo(cod) || 'sem-codigo-' + i, item);
+        mapaImoveis.set(cod || 'sem-codigo-' + i, item);
       }
 
       const dtIni = converterData(dataIniStr);
@@ -312,30 +315,17 @@ module.exports = async function handler(req, res) {
         }
       }
 
+      // Mesma regra da aba "Gráficos": código que não está na aba do corretor é "Não encontrado"
+      // (imóvel vendido ou alugado) e fica fora dos imóveis e dos leads
+      let leadsForaCarteira = 0;
       mapaLeadsPorCod.forEach((qtd, cod) => {
-        const im = mapaImoveis.get(chaveCodigo(cod));
-        if (im) {
-          im.leads += qtd;
-        } else {
-          mapaImoveis.set(chaveCodigo(cod), {
-            codigo: cod,
-            nome: 'Imóvel ' + cod,
-            tipo: '',
-            bairro: 'Não informado',
-            endereco: '',
-            numero: '',
-            complemento: '',
-            preco: '',
-            precoNumerico: null,
-            finalidade: 'Venda',
-            quartos: '',
-            areaUtil: '',
-            leads: qtd
-          });
-        }
+        const im = mapaImoveis.get(cod);
+        if (im) im.leads += qtd;
+        else leadsForaCarteira += qtd;
       });
 
-      const todosImoveis = Array.from(mapaImoveis.values());
+      const totalCarteira = mapaImoveis.size;
+      const todosImoveis = Array.from(mapaImoveis.values()).filter(it => it.leads > 0);
       const totalImoveis = todosImoveis.length;
       const totalLeads = todosImoveis.reduce((acc, it) => acc + it.leads, 0);
 
@@ -345,7 +335,7 @@ module.exports = async function handler(req, res) {
       const mapFaixaValor = new Map();
 
       todosImoveis.forEach(im => {
-        if (im.leads > 0 && im.bairro && im.bairro !== 'Não informado') {
+        if (im.bairro) {
           mapBairros.set(im.bairro, (mapBairros.get(im.bairro) || 0) + im.leads);
         }
         const fin = im.finalidade || 'Venda';
@@ -373,7 +363,7 @@ module.exports = async function handler(req, res) {
 
       const finalidade = Array.from(mapFinalidade.values()).filter(r => r.imoveis > 0 || r.leads > 0);
 
-      const ordemFaixaLeads = ['0 leads', '1 lead', '2 a 3 leads', '4 a 5 leads', '6 a 10 leads', 'Acima de 10 leads'];
+      const ordemFaixaLeads = FAIXAS_LEADS.map(f => f[1]);
       const faixaLeads = ordemFaixaLeads.map(k => mapFaixaLeads.get(k)).filter(Boolean);
 
       const ordemFaixaValor = [
@@ -393,7 +383,7 @@ module.exports = async function handler(req, res) {
       const funilRitmo = somaUlt(30) + ' leads em 30 dias | ' + somaUlt(15) + ' leads em 15 dias | ' + somaUlt(7) + ' leads em 7 dias';
 
       const top20Imoveis = todosImoveis
-        .filter(it => it.leads > 0)
+        .slice()
         .sort((a, b) => b.leads - a.leads)
         .slice(0, 20);
 
@@ -414,6 +404,8 @@ module.exports = async function handler(req, res) {
         dadosHub,
         funilRitmo,
         totalImoveis,
+        totalCarteira,
+        leadsForaCarteira,
         totalLeads,
         mediaLeads: totalImoveis > 0 ? (totalLeads / totalImoveis).toFixed(1).replace('.', ',') : '0,0',
         bairroDestaque: bairros.length > 0 ? bairros[0].label + ' (' + bairros[0].leads + ' leads)' : '—',

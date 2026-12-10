@@ -6,440 +6,253 @@
   <title>HUB RE.AI.S — Painel Operacional</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <meta name="theme-color" content="#111827" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
+      color-scheme: dark;
       --bg-main: #090d16;
-      --bg-sidebar: #111827;
-      --bg-card: #131c2e;
+      --bg-sidebar: #0f1624;
+      --bg-card: #121a2a;
       --bg-card-hover: #182338;
-      --border: #1e293b;
-      --border-light: #293548;
+      --border: #1f2a3d;
+      --border-light: #2b374c;
       --text-primary: #f8fafc;
-      --text-secondary: #94a3b8;
-      --text-muted: #64748b;
+      --text-secondary: #9fb0c6;
       --accent: #3b82f6;
       --accent-soft: rgba(59, 130, 246, 0.14);
       --accent-border: rgba(59, 130, 246, 0.35);
-      --emerald: #10b981;
       --emerald-soft: rgba(16, 185, 129, 0.14);
-      --amber: #f59e0b;
       --amber-soft: rgba(245, 158, 11, 0.14);
-      --rose: #ef4444;
       --rose-soft: rgba(239, 68, 68, 0.14);
+      --raio: 14px;
+      --sombra: 0 1px 2px rgba(0,0,0,.35), 0 8px 24px -16px rgba(0,0,0,.7);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Inter', sans-serif;
-      background-color: var(--bg-main);
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg-main);
       color: var(--text-primary);
       min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
     }
+    button, input, select { font-family: inherit; }
+    :focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
 
-    /* Tela de Login */
+    /* Login */
     #login-screen {
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 20px;
-      background: radial-gradient(circle at top, #131c2e 0%, #090d16 70%);
+      background: radial-gradient(circle at top, #16223a 0%, var(--bg-main) 70%);
     }
     .login-box {
       width: 100%;
       max-width: 400px;
       background: var(--bg-sidebar);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 18px;
       padding: 32px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+      box-shadow: 0 24px 60px rgba(0,0,0,.5);
     }
-    .brand-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 20px;
-    }
+    .brand-badge { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 20px; }
     .brand-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, #3b82f6, #2563eb);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 16px;
-      color: #fff;
+      width: 34px; height: 34px; flex-shrink: 0;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 16px; color: #fff;
     }
-    .login-box h1 { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+    .login-box h1 { font-size: 20px; margin-bottom: 6px; }
     .login-box p { font-size: 13px; color: var(--text-secondary); margin-bottom: 20px; line-height: 1.5; }
-    .input-field {
-      width: 100%;
-      padding: 12px 14px;
-      background: #0b1120;
+    .input-field, .filter-input, .filter-select {
+      background: #0a101e;
       border: 1px solid var(--border-light);
-      border-radius: 8px;
       color: var(--text-primary);
-      font-size: 14px;
+      border-radius: 9px;
       outline: none;
-      margin-bottom: 14px;
+      transition: border-color .15s, box-shadow .15s;
     }
-    .input-field:focus { border-color: var(--accent); }
-    .btn-primary {
-      width: 100%;
-      padding: 12px;
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 14px;
-      cursor: pointer;
-      transition: background 0.15s;
+    .input-field { width: 100%; padding: 12px 14px; font-size: 16px; margin-bottom: 14px; }
+    .filter-input, .filter-select { padding: 9px 12px; font-size: 13px; min-height: 40px; max-width: 100%; }
+    .filter-input { min-width: 240px; }
+    .input-field:focus, .filter-input:focus, .filter-select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .btn-primary, .btn-export {
+      border: none; border-radius: 9px; cursor: pointer;
+      font-weight: 700; font-size: 13px; min-height: 40px;
+      transition: filter .15s, transform .05s;
     }
-    .btn-primary:hover { background: #2563eb; }
+    .btn-primary { width: 100%; padding: 12px; background: var(--accent); color: #fff; }
+    .btn-export { padding: 10px 18px; background: #10b981; color: #04231a; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn-primary:not(:disabled):hover, .btn-export:not(:disabled):hover { filter: brightness(1.1); }
+    .btn-primary:not(:disabled):active, .btn-export:not(:disabled):active { transform: translateY(1px); }
     .error-msg {
-      color: #fca5a5;
-      background: var(--rose-soft);
-      border: 1px solid rgba(239, 68, 68, 0.3);
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 13px;
-      margin-top: 12px;
-      display: none;
+      color: #fca5a5; background: var(--rose-soft);
+      border: 1px solid rgba(239, 68, 68, .3);
+      padding: 10px 12px; border-radius: 9px;
+      font-size: 13px; margin-top: 12px; display: none;
     }
 
-    /* Layout Principal com Sidebar Encorpada */
-    #app-layout {
-      display: none;
-      min-height: 100vh;
-    }
+    /* Layout */
+    #app-layout { display: none; min-height: 100vh; }
     .sidebar {
-      width: 264px;
+      width: 248px;
       background: var(--bg-sidebar);
       border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      padding: 24px 16px;
-      position: fixed;
-      top: 0;
-      left: 0;
-      bottom: 0;
+      display: flex; flex-direction: column;
+      padding: 22px 14px;
+      position: fixed; inset: 0 auto 0 0;
+      overflow-y: auto;
       z-index: 40;
     }
-    .sidebar-brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 4px 10px 24px 10px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 20px;
-    }
-    .sidebar-brand-title {
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: -0.3px;
-      color: #fff;
-    }
-    .sidebar-brand-sub {
-      font-size: 11px;
-      color: var(--text-secondary);
-      font-weight: 500;
-    }
-    .nav-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      flex: 1;
-    }
+    .sidebar-brand { display: flex; align-items: center; gap: 12px; padding: 2px 8px 20px; border-bottom: 1px solid var(--border); margin-bottom: 18px; }
+    .sidebar-brand-title { font-size: 17px; font-weight: 800; letter-spacing: -.3px; }
+    .sidebar-brand-sub { font-size: 11px; color: var(--text-secondary); font-weight: 500; }
+    .nav-group { display: flex; flex-direction: column; gap: 4px; flex: 1; }
     .nav-btn {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 10px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text-secondary);
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      text-align: left;
-      transition: all 0.15s ease;
+      display: flex; align-items: center; gap: 12px;
+      width: 100%; padding: 11px 13px;
+      border-radius: 10px; border: 1px solid transparent;
+      background: transparent; color: var(--text-secondary);
+      font-size: 14px; font-weight: 600; text-align: left; cursor: pointer;
+      transition: background .15s, color .15s;
     }
-    .nav-btn svg {
-      width: 19px;
-      height: 19px;
-      flex-shrink: 0;
-      opacity: 0.8;
-    }
-    .nav-btn:hover {
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--text-primary);
-    }
-    .nav-btn.active {
-      background: var(--accent-soft);
-      border-color: var(--accent-border);
-      color: #60a5fa;
-    }
-    .nav-btn.active svg { opacity: 1; stroke: #60a5fa; }
-    .sidebar-footer {
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .nav-btn.logout:hover {
-      background: var(--rose-soft);
-      color: #fca5a5;
-    }
+    .nav-btn svg { width: 19px; height: 19px; flex-shrink: 0; }
+    .nav-btn:hover { background: rgba(255,255,255,.05); color: var(--text-primary); }
+    .nav-btn.active { background: var(--accent-soft); border-color: var(--accent-border); color: #7fb2ff; }
+    .nav-btn.logout:hover { background: var(--rose-soft); color: #fca5a5; }
+    .nav-btn.girando svg { animation: girar .8s linear infinite; }
+    .sidebar-footer { padding-top: 14px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px; }
 
-    /* Área de Conteúdo */
-    .main-content {
-      margin-left: 264px;
-      flex: 1;
-      padding: 28px 34px 48px 34px;
-      max-width: calc(100vw - 264px);
-    }
-    .page-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-    .page-title {
-      font-size: 26px;
-      font-weight: 800;
-      letter-spacing: -0.5px;
-    }
-    .page-subtitle {
-      font-size: 13px;
-      color: var(--text-secondary);
-      margin-top: 4px;
-    }
-    .btn-outline {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 9px 14px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-light);
-      color: var(--text-primary);
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-outline:hover { background: var(--bg-card-hover); }
+    .main-content { margin-left: 248px; flex: 1; min-width: 0; padding: 28px clamp(16px, 2.6vw, 34px) 48px; }
+    .main-content > section { max-width: 1440px; margin: 0 auto; }
+    .tab-section { display: none; }
+    .tab-section.active { display: block; animation: surgir .2s ease-out; }
+    .page-header { margin-bottom: 22px; }
+    .page-title { font-size: clamp(20px, 2.4vw, 26px); font-weight: 800; letter-spacing: -.5px; }
+    .page-subtitle { font-size: 13px; color: var(--text-secondary); margin-top: 4px; line-height: 1.5; }
 
-    /* Cards de KPI Estilo SubControl */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 16px;
-      margin-bottom: 22px;
-    }
-    .kpi-card {
+    /* Cards */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .kpi-card, .panel-card, .relatorio-toolbar {
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px 20px;
-      display: flex;
-      align-items: center;
-      gap: 16px;
+      border-radius: var(--raio);
+      box-shadow: var(--sombra);
     }
-    .kpi-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .kpi-icon.blue { background: var(--accent-soft); color: #60a5fa; border: 1px solid rgba(59,130,246,0.25); }
-    .kpi-icon.green { background: var(--emerald-soft); color: #34d399; border: 1px solid rgba(16,185,129,0.25); }
-    .kpi-icon.amber { background: var(--amber-soft); color: #fbbf24; border: 1px solid rgba(245,158,11,0.25); }
-    .kpi-icon.rose { background: var(--rose-soft); color: #f87171; border: 1px solid rgba(239,68,68,0.25); }
+    .kpi-card { padding: 18px; display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .kpi-card > div:last-child { min-width: 0; }
+    .kpi-icon { width: 44px; height: 44px; border-radius: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .kpi-icon.blue { background: var(--accent-soft); color: #60a5fa; }
+    .kpi-icon.green { background: var(--emerald-soft); color: #34d399; }
+    .kpi-icon.amber { background: var(--amber-soft); color: #fbbf24; }
+    .kpi-icon.rose { background: var(--rose-soft); color: #f87171; }
     .kpi-label { font-size: 12px; color: var(--text-secondary); font-weight: 500; margin-bottom: 4px; }
-    .kpi-value { font-size: 22px; font-weight: 800; color: #fff; }
+    .kpi-value { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; line-height: 1.15; }
+    .kpi-texto { font-size: 15px; }
+    .kpi-sub { font-size: 11.5px; color: var(--text-secondary); margin-top: 3px; }
 
-    /* Painéis e Gráficos */
-    .charts-row {
-      display: grid;
-      grid-template-columns: 1.5fr 1fr;
-      gap: 16px;
-      margin-bottom: 22px;
-    }
-    .panel-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
-      margin-bottom: 20px;
-    }
-    .panel-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-    .panel-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--text-primary);
-    }
-
-    /* Barra de Filtros */
-    .filters-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 16px;
-      align-items: center;
-    }
-    .filter-input, .filter-select {
-      background: #0b1120;
-      border: 1px solid var(--border-light);
-      color: var(--text-primary);
-      padding: 9px 12px;
-      border-radius: 8px;
-      font-size: 13px;
-      outline: none;
-    }
-    .filter-input { min-width: 240px; }
-    .filter-input:focus, .filter-select:focus { border-color: var(--accent); }
+    .charts-row, .rel-grid-2 { display: grid; gap: 16px; margin-bottom: 20px; }
+    .charts-row { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+    .rel-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .panel-card { padding: 20px; margin-bottom: 20px; min-width: 0; }
+    .panel-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+    .panel-title { font-size: 15px; font-weight: 700; }
+    .filters-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; align-items: center; }
 
     /* Tabelas */
-    .table-wrap {
-      overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-      white-space: nowrap;
-    }
+    .table-wrap { overflow: auto; max-height: 560px; border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
     th {
-      background: #0f172a;
-      color: var(--text-secondary);
-      font-weight: 600;
-      text-align: left;
-      padding: 11px 14px;
-      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 2;
+      background: #0e1626; color: var(--text-secondary);
+      font-size: 12px; font-weight: 600; text-align: left;
+      padding: 11px 14px; border-bottom: 1px solid var(--border);
     }
-    td {
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--border);
-      color: #e2e8f0;
+    td { padding: 10px 14px; border-bottom: 1px solid var(--border); color: #e2e8f0; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover td { background: var(--bg-card-hover); }
+    #table-hub td:first-child, #table-hub th:first-child {
+      position: sticky; left: 0;
+      max-width: 280px; overflow: hidden; text-overflow: ellipsis;
+      border-right: 1px solid var(--border);
     }
-    tr:hover td { background: rgba(255,255,255,0.02); }
-    .badge {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 700;
-    }
+    #table-hub td:first-child { background: var(--bg-card); z-index: 1; font-weight: 600; }
+    #table-hub th:first-child { z-index: 3; }
+    .vazio { text-align: center; color: var(--text-secondary); padding: 28px; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
     .badge-ok { background: var(--emerald-soft); color: #34d399; }
     .badge-warn { background: var(--amber-soft); color: #fbbf24; }
     .badge-danger { background: var(--rose-soft); color: #f87171; }
 
-    /* Aba Relatório Executivo */
-    .relatorio-toolbar {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      align-items: flex-end;
-      margin-bottom: 22px;
-    }
-    .field-group { display: flex; flex-direction: column; gap: 6px; }
+    /* Relatório */
+    .relatorio-toolbar { padding: 18px; display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 20px; }
+    .field-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
     .field-group label { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
-    .btn-export {
-      padding: 10px 18px;
-      background: #10b981;
-      color: #06281e;
-      border: none;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .btn-export:hover { background: #34d399; }
-    .btn-export:disabled { opacity: 0.45; cursor: not-allowed; }
-
     .rel-header-card {
-      background: linear-gradient(135deg, #131c2e 0%, #0f172a 100%);
+      background: linear-gradient(135deg, #16223a, #0f172a);
       border: 1px solid var(--border-light);
-      border-left: 4px solid #3b82f6;
-      border-radius: 12px;
+      border-left: 4px solid var(--accent);
+      border-radius: var(--raio);
       padding: 20px 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 16px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
       margin-bottom: 18px;
     }
-    .rel-brand-wrap { display: flex; align-items: center; gap: 16px; }
-    .rel-logo {
-      max-height: 56px;
-      max-width: 130px;
-      object-fit: contain;
-      background: #fff;
-      padding: 6px 10px;
-      border-radius: 8px;
-    }
+    .rel-brand-wrap { display: flex; align-items: center; gap: 16px; min-width: 0; }
+    .rel-brand-wrap h2 { overflow-wrap: anywhere; }
+    .rel-logo { max-height: 56px; max-width: 130px; object-fit: contain; background: #fff; padding: 6px 10px; border-radius: 8px; }
     .hub-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 18px;
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 16px;
-      margin-bottom: 20px;
-      font-size: 13px;
-      color: var(--text-secondary);
+      display: flex; flex-wrap: wrap; gap: 8px 22px;
+      background: #0e1626; border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 16px; margin-bottom: 20px;
+      font-size: 13px; line-height: 1.5; color: var(--text-secondary);
     }
+    .hub-strip:empty, .rel-nota:empty { display: none; }
     .hub-strip strong { color: var(--text-primary); }
-    .rel-grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 18px;
-      margin-bottom: 18px;
-    }
+    .rel-nota { font-size: 12px; color: var(--text-secondary); margin: -8px 0 20px; }
+    .rel-grid-2 .panel-card { margin-bottom: 0; }
     .wrap-cell { white-space: normal; min-width: 240px; }
-    .sub-text { font-size: 11.5px; color: var(--text-secondary); margin-top: 2px; }
+    .sub-text { font-size: 11.5px; color: var(--text-secondary); margin-top: 3px; }
+    .spinner { width: 28px; height: 28px; margin: 0 auto 12px; border-radius: 50%; border: 3px solid var(--border-light); border-top-color: var(--accent); animation: girar .8s linear infinite; }
 
-    .tab-section { display: none; }
-    .tab-section.active { display: block; }
+    @keyframes girar { to { transform: rotate(360deg); } }
+    @keyframes surgir { from { opacity: 0; transform: translateY(4px); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
-    @media (max-width: 1024px) {
-      .charts-row, .rel-grid-2 { grid-template-columns: 1fr; }
+    @media (max-width: 1100px) {
+      .charts-row, .rel-grid-2 { grid-template-columns: minmax(0, 1fr); }
     }
+
+    /* Celular: barra no topo e abas fixas no rodapé */
     @media (max-width: 768px) {
-      .sidebar { position: static; width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
-      .main-content { margin-left: 0; max-width: 100%; padding: 20px 16px; }
+      #app-layout { flex-direction: column; }
+      .sidebar { position: static; width: 100%; flex-direction: row; align-items: center; justify-content: space-between; padding: 10px 14px; border-right: 0; border-bottom: 1px solid var(--border); overflow: visible; }
+      .sidebar-brand { padding: 0; margin: 0; border: 0; }
+      .sidebar-footer { flex-direction: row; padding: 0; border: 0; }
+      .sidebar-footer .nav-btn { width: 42px; height: 42px; justify-content: center; padding: 0; }
+      .sidebar-footer span { display: none; }
+      .nav-group { position: fixed; inset: auto 0 0 0; z-index: 50; flex-direction: row; gap: 2px; background: var(--bg-sidebar); border-top: 1px solid var(--border); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); }
+      .nav-group .nav-btn { flex: 1; min-width: 0; flex-direction: column; gap: 3px; padding: 7px 2px; font-size: 10.5px; text-align: center; }
+      .main-content { margin-left: 0; width: 100%; padding: 18px 12px 96px; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .kpi-card { flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px; }
+      .kpi-icon { width: 36px; height: 36px; }
+      .kpi-value { font-size: 21px; }
+      .panel-card { padding: 14px; }
+      .relatorio-toolbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 14px; }
+      .relatorio-toolbar > * { grid-column: 1 / -1; width: 100%; min-width: 0 !important; }
+      .relatorio-toolbar > .field-group:nth-child(3), .relatorio-toolbar > .field-group:nth-child(4) { grid-column: auto; }
+      .filter-input, .filter-select { width: 100%; min-width: 0 !important; font-size: 16px; }
+      .panel-header > .filters-bar { width: 100%; }
+      .rel-header-card { padding: 16px; }
+      .rel-header-card > div:last-child { text-align: left !important; }
+      .rel-brand-wrap { flex-wrap: wrap; }
+      #table-hub td:first-child, #table-hub th:first-child { max-width: 150px; }
     }
   </style>
 </head>
@@ -454,7 +267,7 @@
       </div>
       <h1>Acesso Restrito</h1>
       <p>Informe a senha operacional para carregar os indicadores da carteira e relatórios.</p>
-      <input type="password" id="password-input" class="input-field" placeholder="Digite a senha do painel" />
+      <input type="password" id="password-input" class="input-field" placeholder="Digite a senha do painel" autocomplete="current-password" aria-label="Senha do painel" />
       <button id="login-btn" class="btn-primary">Entrar no painel</button>
       <div id="login-error" class="error-msg"></div>
     </div>
@@ -492,11 +305,11 @@
       </nav>
 
       <div class="sidebar-footer">
-        <button id="refresh-btn" class="nav-btn">
+        <button id="refresh-btn" title="Atualizar Dados" aria-label="Atualizar Dados" class="nav-btn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
           <span>Atualizar Dados</span>
         </button>
-        <button id="logout-btn" class="nav-btn logout">
+        <button id="logout-btn" title="Sair" aria-label="Sair" class="nav-btn logout">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
           <span>Sair</span>
         </button>
@@ -648,7 +461,8 @@
           Selecione um corretor acima e clique em <strong>Carregar Diagnóstico</strong> para visualizar os indicadores e gerar o PDF.
         </div>
 
-        <div id="relatorio-loading" class="panel-card" style="display:none; text-align:center; padding:40px 20px; color:var(--text-secondary);">
+        <div id="relatorio-loading" class="panel-card" style="display:none; text-align:center; padding:40px 20px; color:var(--text-secondary);" role="status">
+          <div class="spinner"></div>
           Montando diagnóstico completo da carteira...
         </div>
 
@@ -674,6 +488,7 @@
 
           <!-- Faixa HUB & Ritmo -->
           <div class="hub-strip" id="rel-hub-strip"></div>
+          <p class="rel-nota" id="rel-nota"></p>
 
           <!-- Linha 1: Bairros e Finalidade -->
           <div class="rel-grid-2">
@@ -693,7 +508,7 @@
             <div class="panel-card" style="margin-bottom:0;">
               <div class="panel-header"><div class="panel-title">3. Eficiência por Faixa de Leads</div></div>
               <div style="height:200px; margin-bottom:14px;"><canvas id="chart-rel-faixa-leads"></canvas></div>
-              <div class="table-wrap"><table id="table-rel-faixa-leads"><thead><tr><th>Faixa</th><th>Imóveis</th><th>% Cart.</th><th>Leads</th></tr></thead><tbody></tbody></table></div>
+              <div class="table-wrap"><table id="table-rel-faixa-leads"><thead><tr><th>Faixa</th><th>Imóveis</th><th>% Imóveis</th><th>Leads</th></tr></thead><tbody></tbody></table></div>
             </div>
             <div class="panel-card" style="margin-bottom:0;">
               <div class="panel-header"><div class="panel-title">4. Distribuição por Faixa de Valor (Venda)</div></div>
@@ -704,7 +519,7 @@
 
           <!-- Linha 3: Leads Últimos 30 Dias -->
           <div class="panel-card">
-            <div class="panel-header"><div class="panel-title">5. Evolução de Leads nos Últimos 30 Dias</div></div>
+            <div class="panel-header"><div class="panel-title">5. Evolução de Leads nos Últimos 30 Dias (todos os imóveis)</div></div>
             <div style="height:240px;"><canvas id="chart-rel-30dias"></canvas></div>
           </div>
 
@@ -740,7 +555,7 @@
     }
 
     function esc(s) {
-      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
     function destroyChart(key) {
@@ -750,6 +565,56 @@
       }
     }
 
+    const fmt = n => Number(n || 0).toLocaleString('pt-BR');
+    const mobile = () => window.matchMedia('(max-width: 768px)').matches;
+    const cortar = (t, n) => String(t).length > n ? String(t).slice(0, n - 1) + '…' : String(t);
+
+    function atraso(fn, ms = 150) {
+      let t;
+      return () => { clearTimeout(t); t = setTimeout(fn, ms); };
+    }
+
+    async function chamarApi(url, senha) {
+      const res = await fetch(url, { headers: { 'x-dashboard-password': senha } });
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json) throw new Error((json && json.error) || `O servidor não respondeu corretamente (${res.status}).`);
+      return json;
+    }
+
+    // Um único construtor para todos os gráficos de barras
+    function graficoBarras(key, canvasId, labels, series, { horizontal = false } = {}) {
+      destroyChart(key);
+      if (!window.Chart) return;
+      const eixoValor = { beginAtZero: true, grid: { color: '#1e293b' }, ticks: { precision: 0 } };
+      const eixoNome = {
+        grid: { display: false },
+        ticks: {
+          color: '#e2e8f0',
+          autoSkip: !horizontal,
+          callback(v) { return cortar(this.getLabelForValue(v), mobile() ? 14 : 24); }
+        }
+      };
+      STATE.charts[key] = new Chart($(canvasId), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: series.map(([label, data, cor]) => ({ label, data, backgroundColor: cor, borderRadius: 5, maxBarThickness: 36 }))
+        },
+        options: {
+          indexAxis: horizontal ? 'y' : 'x',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: series.length > 1, labels: { boxWidth: 12 } } },
+          scales: horizontal ? { x: eixoValor, y: eixoNome } : { x: eixoNome, y: eixoValor }
+        }
+      });
+    }
+
+    if (window.Chart) {
+      Chart.defaults.color = '#94a3b8';
+      Chart.defaults.font.family = "'Inter', sans-serif";
+    }
+
     // Navegação Sidebar
     document.querySelectorAll('.nav-btn[data-tab]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -757,21 +622,21 @@
         document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
         btn.classList.add('active');
         $('tab-' + btn.dataset.tab).classList.add('active');
+        window.scrollTo(0, 0);
       });
     });
 
     // Autenticação
     async function carregarPainel(pwd) {
       const errEl = $('login-error');
+      const logado = Boolean(STATE.data);
       errEl.style.display = 'none';
       $('login-btn').textContent = 'Verificando...';
+      $('login-btn').disabled = $('refresh-btn').disabled = true;
+      $('refresh-btn').classList.add('girando');
 
       try {
-        const res = await fetch('/api/hub', {
-          headers: { 'x-dashboard-password': pwd }
-        });
-        const json = await res.json();
-        if (!res.ok) throw new Error(json.error || 'Falha na autenticação.');
+        const json = await chamarApi('/api/hub', pwd);
 
         STATE.password = pwd;
         STATE.data = json;
@@ -785,11 +650,17 @@
         renderizarCorretores();
         preencherSelectCorretores();
       } catch (e) {
-        errEl.textContent = e.message;
-        errEl.style.display = 'block';
-        sessionStorage.removeItem('hub_pwd');
+        if (logado) {
+          alert('Não foi possível atualizar: ' + e.message);
+        } else {
+          errEl.textContent = e.message;
+          errEl.style.display = 'block';
+          sessionStorage.removeItem('hub_pwd');
+        }
       } finally {
         $('login-btn').textContent = 'Entrar no painel';
+        $('login-btn').disabled = $('refresh-btn').disabled = false;
+        $('refresh-btn').classList.remove('girando');
       }
     }
 
@@ -853,33 +724,12 @@
 
       // Gráfico Top 10
       const top10 = rows.slice().sort((a, b) => parseNum(b[cLeads]) - parseNum(a[cLeads])).slice(0, 10);
-      destroyChart('hubTop');
-      STATE.charts.hubTop = new Chart($('chart-hub-top'), {
-        type: 'bar',
-        data: {
-          labels: top10.map(r => String(r[0]).slice(0, 22)),
-          datasets: [{
-            label: 'Leads',
-            data: top10.map(r => parseNum(r[cLeads])),
-            backgroundColor: '#3b82f6',
-            borderRadius: 6
-          }]
-        },
-        options: {
-          indexAxis: 'y',
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: {
-            x: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } },
-            y: { grid: { display: false }, ticks: { color: '#e2e8f0', font: { size: 11 } } }
-          }
-        }
-      });
+      graficoBarras('hubTop', 'chart-hub-top', top10.map(r => String(r[0])),
+        [['Leads', top10.map(r => parseNum(r[cLeads])), '#3b82f6']], { horizontal: true });
 
       // Gráfico Saúde
       destroyChart('hubSaude');
-      STATE.charts.hubSaude = new Chart($('chart-hub-saude'), {
+      if (window.Chart) STATE.charts.hubSaude = new Chart($('chart-hub-saude'), {
         type: 'doughnut',
         data: {
           labels: ['Alta (≥ 80%)', 'Média (50% - 79%)', 'Baixa (< 50%)'],
@@ -925,10 +775,10 @@
           const cls = pct >= 80 ? 'badge-ok' : (pct >= 50 ? 'badge-warn' : 'badge-danger');
           return '<tr>' + headers.map((_, i) => `<td>${esc(r[i] || '')}</td>`).join('') +
             `<td><span class="badge ${cls}">${pct}%</span></td></tr>`;
-        }).join('');
+        }).join('') || `<tr><td class="vazio" colspan="${headers.length + 1}">Nenhuma conta encontrada.</td></tr>`;
       };
 
-      $('hub-search').oninput = filtrarHub;
+      $('hub-search').oninput = atraso(filtrarHub);
       $('hub-faixa-filter').onchange = filtrarHub;
       filtrarHub();
     }
@@ -937,28 +787,8 @@
     function renderizarBairros() {
       const { headers, rows } = STATE.data.bairro;
       const top15 = rows.slice(0, 15);
-      destroyChart('bairro');
-      STATE.charts.bairro = new Chart($('chart-bairro'), {
-        type: 'bar',
-        data: {
-          labels: top15.map(r => r[0]),
-          datasets: [{
-            label: 'Leads',
-            data: top15.map(r => parseNum(r[r.length - 1] || r[1])),
-            backgroundColor: '#10b981',
-            borderRadius: 6
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: {
-            x: { grid: { display: false }, ticks: { color: '#e2e8f0' } },
-            y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } }
-          }
-        }
-      });
+      graficoBarras('bairro', 'chart-bairro', top15.map(r => r[0]),
+        [['Leads', top15.map(r => parseNum(r[r.length - 1] || r[1])), '#10b981']], { horizontal: mobile() });
 
       $('table-bairro').querySelector('thead').innerHTML = '<tr>' + headers.map(h => `<th>${esc(h)}</th>`).join('') + '</tr>';
       const filtrar = () => {
@@ -968,7 +798,7 @@
           '<tr>' + headers.map((_, i) => `<td>${esc(r[i] || '')}</td>`).join('') + '</tr>'
         ).join('');
       };
-      $('bairro-search').oninput = filtrar;
+      $('bairro-search').oninput = atraso(filtrar);
       filtrar();
     }
 
@@ -984,28 +814,8 @@
       });
       const ranking = Array.from(mapaSoma.entries()).sort((a, b) => b[1] - a[1]).slice(0, 15);
 
-      destroyChart('corretor');
-      STATE.charts.corretor = new Chart($('chart-corretor'), {
-        type: 'bar',
-        data: {
-          labels: ranking.map(r => r[0].slice(0, 24)),
-          datasets: [{
-            label: 'Leads',
-            data: ranking.map(r => r[1]),
-            backgroundColor: '#6366f1',
-            borderRadius: 6
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: {
-            x: { grid: { display: false }, ticks: { color: '#e2e8f0' } },
-            y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } }
-          }
-        }
-      });
+      graficoBarras('corretor', 'chart-corretor', ranking.map(r => r[0]),
+        [['Leads', ranking.map(r => r[1]), '#6366f1']], { horizontal: mobile() });
 
       $('table-corretor').querySelector('thead').innerHTML = '<tr>' + headers.map(h => `<th>${esc(h)}</th>`).join('') + '</tr>';
       const filtrar = () => {
@@ -1015,7 +825,7 @@
           '<tr>' + headers.map((_, i) => `<td>${esc(r[i] || '')}</td>`).join('') + '</tr>'
         ).join('');
       };
-      $('corretor-search').oninput = filtrar;
+      $('corretor-search').oninput = atraso(filtrar);
       filtrar();
     }
 
@@ -1023,8 +833,10 @@
     function preencherSelectCorretores() {
       const sel = $('rel-corretor-select');
       const lista = STATE.data.corretores || [];
+      const anterior = sel.value;
       sel.innerHTML = '<option value="">Selecione um corretor...</option>' +
         lista.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+      if (lista.includes(anterior)) sel.value = anterior;
     }
 
     $('rel-periodo-select').addEventListener('change', () => {
@@ -1052,6 +864,9 @@
       }
     });
 
+    ['rel-data-ini', 'rel-data-fim'].forEach(id =>
+      $(id).addEventListener('change', () => { $('rel-periodo-select').value = 'custom'; }));
+
     $('rel-gerar-btn').addEventListener('click', async () => {
       const corretor = $('rel-corretor-select').value;
       if (!corretor) {
@@ -1063,6 +878,8 @@
       $('relatorio-content').style.display = 'none';
       $('relatorio-loading').style.display = 'block';
       $('rel-pdf-btn').disabled = true;
+      $('rel-gerar-btn').disabled = true;
+      STATE.relatorioAtual = null;
 
       const params = new URLSearchParams({
         mode: 'relatorio',
@@ -1072,23 +889,31 @@
       });
 
       try {
-        const res = await fetch('/api/hub?' + params.toString(), {
-          headers: { 'x-dashboard-password': STATE.password }
-        });
-        const rel = await res.json();
-        if (!res.ok) throw new Error(rel.error || 'Erro ao gerar relatório.');
+        const rel = await chamarApi('/api/hub?' + params.toString(), STATE.password);
 
         STATE.relatorioAtual = rel;
-        renderizarRelatorioNaTela(rel);
+        // mostra antes de desenhar, para os gráficos nascerem no tamanho certo
         $('relatorio-loading').style.display = 'none';
         $('relatorio-content').style.display = 'block';
+        renderizarRelatorioNaTela(rel);
         $('rel-pdf-btn').disabled = false;
       } catch (e) {
         $('relatorio-loading').style.display = 'none';
+        $('relatorio-content').style.display = 'none';
         $('relatorio-empty').textContent = 'Erro: ' + e.message;
         $('relatorio-empty').style.display = 'block';
+      } finally {
+        $('rel-gerar-btn').disabled = false;
       }
     });
+
+    function notaFora(rel) {
+      const n = rel.leadsForaCarteira;
+      if (!n) return '';
+      return n === 1
+        ? '1 lead de imóvel que saiu da carteira (vendido ou alugado) não entra nos totais.'
+        : `${fmt(n)} leads de imóveis que saíram da carteira (vendidos ou alugados) não entram nos totais.`;
+    }
 
     function renderizarRelatorioNaTela(rel) {
       $('rel-nome-corretor').textContent = rel.corretorFormatado;
@@ -1103,11 +928,12 @@
       }
 
       $('rel-kpis').innerHTML = `
-        <div class="kpi-card"><div class="kpi-icon blue"><strong>IMV</strong></div><div><div class="kpi-label">Imóveis na Carteira</div><div class="kpi-value">${rel.totalImoveis}</div></div></div>
-        <div class="kpi-card"><div class="kpi-icon green"><strong>LDS</strong></div><div><div class="kpi-label">Total de Leads</div><div class="kpi-value">${rel.totalLeads}</div></div></div>
-        <div class="kpi-card"><div class="kpi-icon amber"><strong>MÉD</strong></div><div><div class="kpi-label">Média Leads / Imóvel</div><div class="kpi-value">${rel.mediaLeads}</div></div></div>
-        <div class="kpi-card"><div class="kpi-icon rose"><strong>TOP</strong></div><div><div class="kpi-label">Bairro Destaque</div><div class="kpi-value" style="font-size:15px;">${esc(rel.bairroDestaque)}</div></div></div>
+        <div class="kpi-card"><div class="kpi-icon blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><div><div class="kpi-label">Imóveis com Leads</div><div class="kpi-value">${fmt(rel.totalImoveis)}</div><div class="kpi-sub">de ${fmt(rel.totalCarteira)} na carteira</div></div></div>
+        <div class="kpi-card"><div class="kpi-icon green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div><div><div class="kpi-label">Total de Leads</div><div class="kpi-value">${fmt(rel.totalLeads)}</div></div></div>
+        <div class="kpi-card"><div class="kpi-icon amber"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg></div><div><div class="kpi-label">Média Leads / Imóvel</div><div class="kpi-value">${esc(rel.mediaLeads)}</div></div></div>
+        <div class="kpi-card"><div class="kpi-icon rose"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div><div><div class="kpi-label">Bairro Destaque</div><div class="kpi-value"><span class="kpi-texto">${esc(rel.bairroDestaque)}</span></div></div></div>
       `;
+      $('rel-nota').textContent = notaFora(rel);
 
       const stripPartes = [];
       if (rel.dadosHub) {
@@ -1121,121 +947,37 @@
       $('rel-hub-strip').innerHTML = stripPartes.join('');
 
       // 1. Gráfico Bairros
-      destroyChart('relBairros');
-      STATE.charts.relBairros = new Chart($('chart-rel-bairros'), {
-        type: 'bar',
-        data: {
-          labels: rel.bairros.map(b => b.label),
-          datasets: [{ label: 'Leads', data: rel.bairros.map(b => b.leads), backgroundColor: '#3b82f6', borderRadius: 5 }]
-        },
-        options: {
-          indexAxis: 'y',
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: {
-            x: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } },
-            y: { grid: { display: false }, ticks: { color: '#e2e8f0' } }
-          }
-        }
-      });
+      graficoBarras('relBairros', 'chart-rel-bairros', rel.bairros.map(b => b.label),
+        [['Leads', rel.bairros.map(b => b.leads), '#3b82f6']], { horizontal: true });
 
       // 2. Gráfico e Tabela Finalidade
-      destroyChart('relFinalidade');
-      STATE.charts.relFinalidade = new Chart($('chart-rel-finalidade'), {
-        type: 'bar',
-        data: {
-          labels: rel.finalidade.map(f => f.label),
-          datasets: [
-            { label: 'Imóveis', data: rel.finalidade.map(f => f.imoveis), backgroundColor: '#64748b', borderRadius: 4 },
-            { label: 'Leads', data: rel.finalidade.map(f => f.leads), backgroundColor: '#3b82f6', borderRadius: 4 }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { labels: { color: '#e2e8f0' } } },
-          scales: {
-            x: { grid: { display: false }, ticks: { color: '#e2e8f0' } },
-            y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } }
-          }
-        }
-      });
+      const comparar = (key, id, dados, cor, opcoes) => graficoBarras(key, id, dados.map(f => f.label), [
+        ['Imóveis', dados.map(f => f.imoveis), '#64748b'],
+        ['Leads', dados.map(f => f.leads), cor]
+      ], opcoes);
+      comparar('relFinalidade', 'chart-rel-finalidade', rel.finalidade, '#3b82f6');
       $('table-rel-finalidade').querySelector('tbody').innerHTML = rel.finalidade.map(r => {
         const med = r.imoveis > 0 ? (r.leads / r.imoveis).toFixed(1).replace('.', ',') : '0,0';
         return `<tr><td>${esc(r.label)}</td><td>${r.imoveis}</td><td><strong>${r.leads}</strong></td><td>${med}</td></tr>`;
       }).join('');
 
       // 3. Faixa de Leads
-      destroyChart('relFaixaLeads');
-      STATE.charts.relFaixaLeads = new Chart($('chart-rel-faixa-leads'), {
-        type: 'bar',
-        data: {
-          labels: rel.faixaLeads.map(f => f.label),
-          datasets: [
-            { label: 'Imóveis', data: rel.faixaLeads.map(f => f.imoveis), backgroundColor: '#64748b', borderRadius: 4 },
-            { label: 'Leads', data: rel.faixaLeads.map(f => f.leads), backgroundColor: '#10b981', borderRadius: 4 }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { labels: { color: '#e2e8f0' } } },
-          scales: {
-            x: { grid: { display: false }, ticks: { color: '#e2e8f0', font: { size: 11 } } },
-            y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } }
-          }
-        }
-      });
+      comparar('relFaixaLeads', 'chart-rel-faixa-leads', rel.faixaLeads, '#10b981', { horizontal: true });
       $('table-rel-faixa-leads').querySelector('tbody').innerHTML = rel.faixaLeads.map(r => {
         const pct = rel.totalImoveis > 0 ? ((r.imoveis / rel.totalImoveis) * 100).toFixed(1).replace('.', ',') + '%' : '0,0%';
         return `<tr><td>${esc(r.label)}</td><td>${r.imoveis}</td><td>${pct}</td><td><strong>${r.leads}</strong></td></tr>`;
       }).join('');
 
       // 4. Faixa de Valor
-      destroyChart('relFaixaValor');
-      STATE.charts.relFaixaValor = new Chart($('chart-rel-faixa-valor'), {
-        type: 'bar',
-        data: {
-          labels: rel.faixaValor.map(f => f.label),
-          datasets: [
-            { label: 'Imóveis', data: rel.faixaValor.map(f => f.imoveis), backgroundColor: '#64748b', borderRadius: 4 },
-            { label: 'Leads', data: rel.faixaValor.map(f => f.leads), backgroundColor: '#f59e0b', borderRadius: 4 }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { labels: { color: '#e2e8f0' } } },
-          scales: {
-            x: { grid: { display: false }, ticks: { color: '#e2e8f0', font: { size: 10 } } },
-            y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } }
-          }
-        }
-      });
+      comparar('relFaixaValor', 'chart-rel-faixa-valor', rel.faixaValor, '#f59e0b', { horizontal: true });
       $('table-rel-faixa-valor').querySelector('tbody').innerHTML = rel.faixaValor.map(r => {
         const med = r.imoveis > 0 ? (r.leads / r.imoveis).toFixed(1).replace('.', ',') : '0,0';
         return `<tr><td>${esc(r.label)}</td><td>${r.imoveis}</td><td><strong>${r.leads}</strong></td><td>${med}</td></tr>`;
       }).join('');
 
       // 5. Leads Últimos 30 Dias
-      destroyChart('rel30Dias');
-      STATE.charts.rel30Dias = new Chart($('chart-rel-30dias'), {
-        type: 'bar',
-        data: {
-          labels: rel.leads30Dias.map(d => d.data),
-          datasets: [{ label: 'Leads', data: rel.leads30Dias.map(d => d.leads), backgroundColor: '#3b82f6', borderRadius: 4 }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: {
-            x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 10 } } },
-            y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } }
-          }
-        }
-      });
+      graficoBarras('rel30Dias', 'chart-rel-30dias', rel.leads30Dias.map(d => d.data),
+        [['Leads', rel.leads30Dias.map(d => d.leads), '#3b82f6']]);
 
       // 6. Top 20 Imóveis
       const lista = rel.top20Imoveis || [];
@@ -1342,6 +1084,7 @@
         return;
       }
       win.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
+        <meta name="viewport" content="width=820">
         <title>Relatorio_Desempenho_${esc(rel.corretorFormatado)}</title>
         <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
         <style>
@@ -1381,6 +1124,7 @@
           table.data td { padding: 5px 8px; border-bottom: 1px solid #f1f5f9; color: #1e293b; vertical-align: top; }
           table.data tr:nth-child(even) td { background: #fafbfc; }
           .num { text-align: right !important; }
+          .nota { font-size: 9.5px; color: #64748b; margin: -7px 0 13px; }
           .sub-linha { font-size: 9.5px; color: #64748b; margin-top: 2px; }
         </style></head><body>
         <table class="pagina">
@@ -1400,7 +1144,7 @@
         </div>
 
         <div class="kpis">
-          <div class="kpi-card"><div class="kpi-label">Imóveis na Carteira</div><div class="kpi-value">${rel.totalImoveis}</div><div class="kpi-sub">Unidades analisadas</div></div>
+          <div class="kpi-card"><div class="kpi-label">Imóveis com Leads</div><div class="kpi-value">${rel.totalImoveis}</div><div class="kpi-sub">de ${rel.totalCarteira} na carteira</div></div>
           <div class="kpi-card"><div class="kpi-label">Total de Leads</div><div class="kpi-value">${rel.totalLeads}</div><div class="kpi-sub">Contatos gerados</div></div>
           <div class="kpi-card"><div class="kpi-label">Média Leads / Imóvel</div><div class="kpi-value">${rel.mediaLeads}</div><div class="kpi-sub">Tração média da carteira</div></div>
           <div class="kpi-card"><div class="kpi-label">Bairro Destaque</div><div class="kpi-value" style="font-size:13px;padding-top:2px;">${esc(rel.bairroDestaque)}</div><div class="kpi-sub">Maior volume de leads</div></div>
@@ -1410,6 +1154,8 @@
           ${rel.dadosHub ? `<span><strong>Leads desde:</strong> ${esc(rel.dadosHub.leadsDesde)}</span><span><strong>Leads/dia:</strong> ${esc(rel.dadosHub.leadsPorDia)}</span><span><strong>Último lead:</strong> ${esc(rel.dadosHub.ultimoLead)}</span>` : ''}
           ${rel.funilRitmo ? `<span><strong>Ritmo:</strong> ${esc(rel.funilRitmo)}</span>` : ''}
         </div>
+
+        ${rel.leadsForaCarteira ? `<p class="nota">${esc(notaFora(rel))}</p>` : ''}
 
         <div class="section-card-only">
           <div class="section-title">1. Bairros com maior quantidade de leads</div>
@@ -1429,7 +1175,7 @@
           <div class="section-title">3. Eficiência por Faixa de Leads</div>
           <div class="card">${svgDuplo(rel.faixaLeads, 680, 150)}</div>
           <table class="data">
-            <thead><tr><th>Faixa de Leads</th><th class="num">Imóveis</th><th class="num">% Cart.</th><th class="num">Leads</th></tr></thead>
+            <thead><tr><th>Faixa de Leads</th><th class="num">Imóveis</th><th class="num">% Imóveis</th><th class="num">Leads</th></tr></thead>
             <tbody>${rel.faixaLeads.map(r => `<tr><td>${esc(r.label)}</td><td class="num">${r.imoveis}</td><td class="num">${rel.totalImoveis > 0 ? ((r.imoveis / rel.totalImoveis) * 100).toFixed(1).replace('.', ',') + '%' : '0,0%'}</td><td class="num"><strong>${r.leads}</strong></td></tr>`).join('')}</tbody>
           </table>
         </div>
@@ -1444,7 +1190,7 @@
         </div>
 
         <div class="section-card-only">
-          <div class="section-title">5. Leads nos Últimos 30 Dias</div>
+          <div class="section-title">5. Leads nos Últimos 30 Dias (todos os imóveis)</div>
           <div class="card">${svg30Dias(rel.leads30Dias, 690, 230)}</div>
         </div>
 
