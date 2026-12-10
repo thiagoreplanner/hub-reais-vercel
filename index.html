@@ -3,870 +3,1419 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HUB RE.AI.S · Painel Operacional</title>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <title>HUB RE.AI.S — Painel Operacional</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg: #0b0f17;
-      --surface: #121826;
-      --surface-2: #182032;
-      --border: #253047;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
+      --bg-main: #090d16;
+      --bg-sidebar: #111827;
+      --bg-card: #131c2e;
+      --bg-card-hover: #182338;
+      --border: #1e293b;
+      --border-light: #293548;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
       --accent: #3b82f6;
-      --ok-bg: rgba(16, 185, 129, 0.14);
-      --ok-fg: #34d399;
-      --warn-bg: rgba(245, 158, 11, 0.16);
-      --warn-fg: #fbbf24;
-      --err-bg: rgba(239, 68, 68, 0.16);
-      --err-fg: #f87171;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --accent-border: rgba(59, 130, 246, 0.35);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --rose: #ef4444;
+      --rose-soft: rgba(239, 68, 68, 0.14);
     }
 
-    * { box-sizing: border-box; }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      margin: 0;
-      padding: 24px;
-      font-family: Inter, Segoe UI, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      min-height: 100vh;
     }
 
-    .container {
-      max-width: 1400px;
-      margin: 0 auto;
+    /* Tela de Login */
+    #login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top, #131c2e 0%, #090d16 70%);
     }
-
-    .auth-box {
+    .login-box {
+      width: 100%;
       max-width: 400px;
-      margin: 80px auto;
-      background: var(--surface);
+      background: var(--bg-sidebar);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 24px;
+      padding: 32px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
     }
-
-    .auth-box h2 {
-      margin: 0 0 8px;
-      font-size: 20px;
-    }
-
-    .auth-box p {
-      margin: 0 0 16px;
-      color: var(--muted);
-      font-size: 13px;
-    }
-
-    .auth-form {
-      display: flex;
-      flex-direction: column;
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
       gap: 10px;
+      margin-bottom: 20px;
     }
-
-    .auth-erro {
-      color: var(--err-fg);
-      font-size: 13px;
-      margin-top: 8px;
-      min-height: 18px;
-    }
-
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      flex-wrap: wrap;
-      margin-bottom: 18px;
-    }
-
-    .header h1 {
-      margin: 0;
-      font-size: 24px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .subtitle {
-      margin: 4px 0 0;
-      color: var(--muted);
-      font-size: 13px;
-    }
-
-    .header-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
-    }
-
-    .card-label {
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    .card-value {
-      font-size: 22px;
-      font-weight: 700;
-    }
-
-    .card-value.err { color: var(--err-fg); }
-    .card-value.warn { color: var(--warn-fg); }
-    .card-value.ok { color: var(--ok-fg); }
-
-    .chart-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-
-    .chart-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .chart-title {
-      font-size: 14px;
-      font-weight: 600;
-    }
-
-    .chart-canvas-wrap {
-      position: relative;
-      height: 240px;
-      width: 100%;
-    }
-
-    .toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 12px;
-    }
-
-    .abas, .filtros {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    button, input, select {
-      font-family: inherit;
-      font-size: 13px;
+    .brand-icon {
+      width: 34px;
+      height: 34px;
       border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      padding: 8px 12px;
-    }
-
-    button {
-      cursor: pointer;
-      font-weight: 600;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-
-    button:hover {
-      border-color: #475569;
-    }
-
-    button.ativa {
-      background: var(--accent);
-      border-color: var(--accent);
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
       color: #fff;
     }
-
-    button.btn-export {
-      background: rgba(16, 185, 129, 0.12);
-      border-color: rgba(16, 185, 129, 0.35);
-      color: var(--ok-fg);
+    .login-box h1 { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+    .login-box p { font-size: 13px; color: var(--text-secondary); margin-bottom: 20px; line-height: 1.5; }
+    .input-field {
+      width: 100%;
+      padding: 12px 14px;
+      background: #0b1120;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      color: var(--text-primary);
+      font-size: 14px;
+      outline: none;
+      margin-bottom: 14px;
     }
-
-    input {
-      min-width: 220px;
+    .input-field:focus { border-color: var(--accent); }
+    .btn-primary {
+      width: 100%;
+      padding: 12px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.15s;
     }
-
-    .status {
+    .btn-primary:hover { background: #2563eb; }
+    .error-msg {
+      color: #fca5a5;
+      background: var(--rose-soft);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 10px 12px;
+      border-radius: 8px;
       font-size: 13px;
-      color: var(--muted);
-      margin: 8px 0 12px;
+      margin-top: 12px;
+      display: none;
     }
 
-    .table-wrap {
-      background: var(--surface);
+    /* Layout Principal com Sidebar Encorpada */
+    #app-layout {
+      display: none;
+      min-height: 100vh;
+    }
+    .sidebar {
+      width: 264px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 24px 16px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 40;
+    }
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 10px 24px 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .sidebar-brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      color: #fff;
+    }
+    .sidebar-brand-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+    .nav-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+    .nav-btn svg {
+      width: 19px;
+      height: 19px;
+      flex-shrink: 0;
+      opacity: 0.8;
+    }
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-primary);
+    }
+    .nav-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: #60a5fa;
+    }
+    .nav-btn.active svg { opacity: 1; stroke: #60a5fa; }
+    .sidebar-footer {
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .nav-btn.logout:hover {
+      background: var(--rose-soft);
+      color: #fca5a5;
+    }
+
+    /* Área de Conteúdo */
+    .main-content {
+      margin-left: 264px;
+      flex: 1;
+      padding: 28px 34px 48px 34px;
+      max-width: calc(100vw - 264px);
+    }
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .page-title {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+    .page-subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      color: var(--text-primary);
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-outline:hover { background: var(--bg-card-hover); }
+
+    /* Cards de KPI Estilo SubControl */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .kpi-card {
+      background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      overflow: auto;
-      max-height: 68vh;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .kpi-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .kpi-icon.blue { background: var(--accent-soft); color: #60a5fa; border: 1px solid rgba(59,130,246,0.25); }
+    .kpi-icon.green { background: var(--emerald-soft); color: #34d399; border: 1px solid rgba(16,185,129,0.25); }
+    .kpi-icon.amber { background: var(--amber-soft); color: #fbbf24; border: 1px solid rgba(245,158,11,0.25); }
+    .kpi-icon.rose { background: var(--rose-soft); color: #f87171; border: 1px solid rgba(239,68,68,0.25); }
+    .kpi-label { font-size: 12px; color: var(--text-secondary); font-weight: 500; margin-bottom: 4px; }
+    .kpi-value { font-size: 22px; font-weight: 800; color: #fff; }
+
+    /* Painéis e Gráficos */
+    .charts-row {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .panel-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
     }
 
+    /* Barra de Filtros */
+    .filters-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+    .filter-input, .filter-select {
+      background: #0b1120;
+      border: 1px solid var(--border-light);
+      color: var(--text-primary);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      outline: none;
+    }
+    .filter-input { min-width: 240px; }
+    .filter-input:focus, .filter-select:focus { border-color: var(--accent); }
+
+    /* Tabelas */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 760px;
-    }
-
-    thead th {
-      position: sticky;
-      top: 0;
-      background: var(--surface-2);
-      color: #e2e8f0;
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      padding: 11px 12px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-      white-space: nowrap;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    thead th:hover {
-      color: #93c5fd;
-    }
-
-    tbody td {
-      padding: 10px 12px;
-      border-bottom: 1px solid rgba(37, 48, 71, 0.55);
       font-size: 13px;
-      vertical-align: middle;
+      white-space: nowrap;
     }
-
-    tbody tr:hover {
-      background: rgba(59, 130, 246, 0.07);
+    th {
+      background: #0f172a;
+      color: var(--text-secondary);
+      font-weight: 600;
+      text-align: left;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
     }
-
-    tbody tr.linha-critica {
-      background: rgba(239, 68, 68, 0.07);
+    td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      color: #e2e8f0;
     }
-
-    tbody tr.linha-alerta {
-      background: rgba(245, 158, 11, 0.06);
-    }
-
+    tr:hover td { background: rgba(255,255,255,0.02); }
     .badge {
       display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      white-space: nowrap;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
     }
+    .badge-ok { background: var(--emerald-soft); color: #34d399; }
+    .badge-warn { background: var(--amber-soft); color: #fbbf24; }
+    .badge-danger { background: var(--rose-soft); color: #f87171; }
 
-    .badge-ok { background: var(--ok-bg); color: var(--ok-fg); }
-    .badge-warn { background: var(--warn-bg); color: var(--warn-fg); }
-    .badge-err { background: var(--err-bg); color: var(--err-fg); }
-
-    .quota-wrap {
-      min-width: 150px;
+    /* Aba Relatório Executivo */
+    .relatorio-toolbar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: flex-end;
+      margin-bottom: 22px;
     }
+    .field-group { display: flex; flex-direction: column; gap: 6px; }
+    .field-group label { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+    .btn-export {
+      padding: 10px 18px;
+      background: #10b981;
+      color: #06281e;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-export:hover { background: #34d399; }
+    .btn-export:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    .quota-texto {
+    .rel-header-card {
+      background: linear-gradient(135deg, #131c2e 0%, #0f172a 100%);
+      border: 1px solid var(--border-light);
+      border-left: 4px solid #3b82f6;
+      border-radius: 12px;
+      padding: 20px 24px;
       display: flex;
       justify-content: space-between;
-      font-size: 11px;
-      color: var(--muted);
-      margin-bottom: 4px;
-      font-variant-numeric: tabular-nums;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 18px;
     }
-
-    .quota-trilha {
-      width: 100%;
-      height: 7px;
-      background: rgba(148, 163, 184, 0.16);
-      border-radius: 999px;
-      overflow: hidden;
+    .rel-brand-wrap { display: flex; align-items: center; gap: 16px; }
+    .rel-logo {
+      max-height: 56px;
+      max-width: 130px;
+      object-fit: contain;
+      background: #fff;
+      padding: 6px 10px;
+      border-radius: 8px;
     }
-
-    .quota-barra {
-      height: 100%;
-      border-radius: 999px;
-      background: var(--accent);
-      transition: width 0.25s ease;
+    .hub-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      color: var(--text-secondary);
     }
+    .hub-strip strong { color: var(--text-primary); }
+    .rel-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    .wrap-cell { white-space: normal; min-width: 240px; }
+    .sub-text { font-size: 11.5px; color: var(--text-secondary); margin-top: 2px; }
 
-    .quota-barra.cheia { background: var(--ok-fg); }
-    .quota-barra.excesso { background: var(--warn-fg); }
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+
+    @media (max-width: 1024px) {
+      .charts-row, .rel-grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .sidebar { position: static; width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+      .main-content { margin-left: 0; max-width: 100%; padding: 20px 16px; }
+    }
   </style>
 </head>
 <body>
-  <div class="auth-box" id="tela-senha">
-    <h2>Acesso · HUB RE.AI.S</h2>
-    <p>Digite a senha configurada no painel para carregar os dados da operação.</p>
-    <form class="auth-form" onsubmit="entrarComSenha(event)">
-      <input id="input-senha" type="password" placeholder="Digite a senha" required />
-      <button type="submit" class="ativa">Entrar no painel</button>
-    </form>
-    <div class="auth-erro" id="auth-erro"></div>
+
+  <!-- Tela de Autenticação -->
+  <div id="login-screen">
+    <div class="login-box">
+      <div class="brand-badge">
+        <div class="brand-icon">R</div>
+        <strong style="font-size:17px;">HUB RE.AI.S</strong>
+      </div>
+      <h1>Acesso Restrito</h1>
+      <p>Informe a senha operacional para carregar os indicadores da carteira e relatórios.</p>
+      <input type="password" id="password-input" class="input-field" placeholder="Digite a senha do painel" />
+      <button id="login-btn" class="btn-primary">Entrar no painel</button>
+      <div id="login-error" class="error-msg"></div>
+    </div>
   </div>
 
-  <div class="container" id="painel-app" style="display:none;">
-    <div class="header">
-      <div>
-        <h1>HUB RE.AI.S</h1>
-        <p class="subtitle" id="ultima-sync">Última sincronização: aguardando...</p>
-      </div>
-      <div class="header-actions">
-        <select id="intervalo-sync" onchange="configurarAutoSync()" title="Atualização automática">
-          <option value="0">Auto-atualização: Desligada</option>
-          <option value="300000">A cada 5 minutos</option>
-          <option value="900000">A cada 15 minutos</option>
-          <option value="1800000">A cada 30 minutos</option>
-        </select>
-        <button class="btn-export" onclick="exportarCSV()">Exportar CSV</button>
-        <button onclick="carregarDados()">Atualizar agora</button>
-        <button onclick="sairPainel()">Sair</button>
-      </div>
-    </div>
-
-    <div class="cards">
-      <div class="card">
-        <div class="card-label">Clientes (Cotas >= 50)</div>
-        <div class="card-value" id="card-clientes">-</div>
-      </div>
-      <div class="card">
-        <div class="card-label">Sem leads (15 dias ou mais)</div>
-        <div class="card-value warn" id="card-inativos">-</div>
-      </div>
-      <div class="card">
-        <div class="card-label">Receberam leads hoje</div>
-        <div class="card-value ok" id="card-hoje">-</div>
-      </div>
-      <div class="card">
-        <div class="card-label">Total Leads HUB</div>
-        <div class="card-value" id="card-leads">-</div>
-      </div>
-    </div>
-
-    <div class="chart-box">
-      <div class="chart-header">
-        <span class="chart-title" id="titulo-grafico">Top 10 por volume de leads</span>
-      </div>
-      <div class="chart-canvas-wrap">
-        <canvas id="graficoLeads"></canvas>
-      </div>
-    </div>
-
-    <div class="toolbar">
-      <div class="abas">
-        <button id="btn-hub" class="ativa" onclick="mudarAba('hub')">HUB</button>
-        <button id="btn-bairro" onclick="mudarAba('porBairro')">Leads por Bairro</button>
-        <button id="btn-corretor" onclick="mudarAba('porCorretor')">Leads por Corretor</button>
+  <!-- Layout Principal -->
+  <div id="app-layout">
+    <!-- Sidebar Esquerda Encorpada -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">R</div>
+        <div>
+          <div class="sidebar-brand-title">HUB RE.AI.S</div>
+          <div class="sidebar-brand-sub">Sucesso do Cliente</div>
+        </div>
       </div>
 
-      <div class="filtros">
-        <input id="busca" type="text" placeholder="Buscar cliente, bairro ou corretor..." oninput="renderizarTudo()" />
-        <select id="filtro-status" onchange="renderizarTudo()">
-          <option value="todos">Todos (Cotas >= 50)</option>
-          <option value="inativo_15">Sem leads (15 dias ou mais)</option>
-          <option value="inativo_30">Sem leads (30 dias ou mais)</option>
-        </select>
+      <nav class="nav-group">
+        <button class="nav-btn active" data-tab="hub">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span>HUB</span>
+        </button>
+        <button class="nav-btn" data-tab="bairro">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span>Leads por Bairro</span>
+        </button>
+        <button class="nav-btn" data-tab="corretor">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Leads por Corretor</span>
+        </button>
+        <button class="nav-btn" data-tab="relatorio">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>Relatório</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="refresh-btn" class="nav-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          <span>Atualizar Dados</span>
+        </button>
+        <button id="logout-btn" class="nav-btn logout">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Sair</span>
+        </button>
       </div>
-    </div>
+    </aside>
 
-    <p class="status" id="status">Carregando dados da planilha...</p>
+    <!-- Conteúdo -->
+    <main class="main-content">
 
-    <div class="table-wrap" id="wrap-tabela" style="display:none;">
-      <table id="tabela">
-        <thead></thead>
-        <tbody></tbody>
-      </table>
-    </div>
+      <!-- ABA 1: HUB -->
+      <section id="tab-hub" class="tab-section active">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">HUB — Carteira Ativa</h1>
+            <p class="page-subtitle">Contas com Cotas &ge; 50 (Colunas A até Q)</p>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="hub-kpis"></div>
+
+        <div class="charts-row">
+          <div class="panel-card" style="margin-bottom:0;">
+            <div class="panel-header"><div class="panel-title">Top 10 Contas por Volume de Leads</div></div>
+            <div style="height:260px;"><canvas id="chart-hub-top"></canvas></div>
+          </div>
+          <div class="panel-card" style="margin-bottom:0;">
+            <div class="panel-header"><div class="panel-title">Distribuição por Ocupação de Cotas</div></div>
+            <div style="height:260px;"><canvas id="chart-hub-saude"></canvas></div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header">
+            <div class="panel-title">Detalhamento de Contas (<span id="hub-count">0</span>)</div>
+            <div class="filters-bar" style="margin-bottom:0;">
+              <input type="text" id="hub-search" class="filter-input" placeholder="Buscar cliente ou corretor..." />
+              <select id="hub-faixa-filter" class="filter-select">
+                <option value="all">Todas as ocupações</option>
+                <option value="alta">Ocupação &ge; 80%</option>
+                <option value="media">Ocupação 50% a 79%</option>
+                <option value="baixa">Ocupação &lt; 50%</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="table-hub"><thead></thead><tbody></tbody></table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 2: LEADS POR BAIRRO -->
+      <section id="tab-bairro" class="tab-section">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Leads por Bairro</h1>
+            <p class="page-subtitle">Concentração geográfica da demanda de leads</p>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header"><div class="panel-title">Top 15 Bairros com Mais Leads</div></div>
+          <div style="height:290px;"><canvas id="chart-bairro"></canvas></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header">
+            <div class="panel-title">Tabela por Bairro</div>
+            <input type="text" id="bairro-search" class="filter-input" placeholder="Filtrar bairro..." />
+          </div>
+          <div class="table-wrap">
+            <table id="table-bairro"><thead></thead><tbody></tbody></table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 3: LEADS POR CORRETOR -->
+      <section id="tab-corretor" class="tab-section">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Leads por Corretor</h1>
+            <p class="page-subtitle">Desempenho consolidado por imobiliária e corretor</p>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header"><div class="panel-title">Top 15 Corretores por Volume de Leads</div></div>
+          <div style="height:290px;"><canvas id="chart-corretor"></canvas></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header">
+            <div class="panel-title">Base de Leads por Corretor</div>
+            <input type="text" id="corretor-search" class="filter-input" placeholder="Buscar corretor ou código..." />
+          </div>
+          <div class="table-wrap">
+            <table id="table-corretor"><thead></thead><tbody></tbody></table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 4: RELATÓRIO EXECUTIVO (SUBSTITUI A ABA GRÁFICOS) -->
+      <section id="tab-relatorio" class="tab-section">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Relatório de Desempenho da Carteira</h1>
+            <p class="page-subtitle">Diagnóstico individual RE.AI.S com visualização interativa e exportação em PDF</p>
+          </div>
+        </div>
+
+        <div class="relatorio-toolbar">
+          <div class="field-group" style="flex:1; min-width:260px;">
+            <label for="rel-corretor-select">Corretor / Imobiliária</label>
+            <select id="rel-corretor-select" class="filter-select" style="width:100%;">
+              <option value="">Selecione um corretor...</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="rel-periodo-select">Período Rápido</label>
+            <select id="rel-periodo-select" class="filter-select">
+              <option value="all">Todo o período</option>
+              <option value="7d">Últimos 7 dias</option>
+              <option value="30d">Últimos 30 dias</option>
+              <option value="90d">Últimos 90 dias</option>
+              <option value="mes_atual">Este mês</option>
+              <option value="mes_anterior">Último mês</option>
+              <option value="custom">Personalizado</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="rel-data-ini">Data Inicial</label>
+            <input type="date" id="rel-data-ini" class="filter-input" style="min-width:150px;" />
+          </div>
+
+          <div class="field-group">
+            <label for="rel-data-fim">Data Final</label>
+            <input type="date" id="rel-data-fim" class="filter-input" style="min-width:150px;" />
+          </div>
+
+          <button id="rel-gerar-btn" class="btn-primary" style="width:auto; padding:10px 18px;">Carregar Diagnóstico</button>
+          <button id="rel-pdf-btn" class="btn-export" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Baixar Relatório (PDF)
+          </button>
+        </div>
+
+        <div id="relatorio-empty" class="panel-card" style="text-align:center; padding:48px 20px; color:var(--text-secondary);">
+          Selecione um corretor acima e clique em <strong>Carregar Diagnóstico</strong> para visualizar os indicadores e gerar o PDF.
+        </div>
+
+        <div id="relatorio-loading" class="panel-card" style="display:none; text-align:center; padding:40px 20px; color:var(--text-secondary);">
+          Montando diagnóstico completo da carteira...
+        </div>
+
+        <div id="relatorio-content" style="display:none;">
+          <!-- Cabeçalho Executivo -->
+          <div class="rel-header-card">
+            <div class="rel-brand-wrap">
+              <img id="rel-logo-img" class="rel-logo" style="display:none;" alt="Logo" />
+              <div>
+                <div style="font-size:11px; font-weight:700; color:#60a5fa; text-transform:uppercase; letter-spacing:0.5px;">Relatório de Desempenho da Carteira</div>
+                <h2 id="rel-nome-corretor" style="font-size:22px; font-weight:800; margin:2px 0;">—</h2>
+                <div style="font-size:12.5px; color:var(--text-secondary);">Diagnóstico RE.AI.s elaborado pela Equipe de Sucesso do Cliente</div>
+              </div>
+            </div>
+            <div style="text-align:right; font-size:13px; color:var(--text-secondary);">
+              <div><strong>Emissão:</strong> <span id="rel-data-emissao">—</span></div>
+            </div>
+          </div>
+
+          <!-- KPIs do Relatório -->
+          <div class="kpi-grid" id="rel-kpis"></div>
+
+          <!-- Faixa HUB & Ritmo -->
+          <div class="hub-strip" id="rel-hub-strip"></div>
+
+          <!-- Linha 1: Bairros e Finalidade -->
+          <div class="rel-grid-2">
+            <div class="panel-card" style="margin-bottom:0;">
+              <div class="panel-header"><div class="panel-title">1. Bairros com Maior Quantidade de Leads</div></div>
+              <div style="height:260px;"><canvas id="chart-rel-bairros"></canvas></div>
+            </div>
+            <div class="panel-card" style="margin-bottom:0;">
+              <div class="panel-header"><div class="panel-title">2. Desempenho por Finalidade</div></div>
+              <div style="height:190px; margin-bottom:14px;"><canvas id="chart-rel-finalidade"></canvas></div>
+              <div class="table-wrap"><table id="table-rel-finalidade"><thead><tr><th>Finalidade</th><th>Imóveis</th><th>Leads</th><th>Leads/Imóvel</th></tr></thead><tbody></tbody></table></div>
+            </div>
+          </div>
+
+          <!-- Linha 2: Faixa de Leads e Faixa de Valor -->
+          <div class="rel-grid-2">
+            <div class="panel-card" style="margin-bottom:0;">
+              <div class="panel-header"><div class="panel-title">3. Eficiência por Faixa de Leads</div></div>
+              <div style="height:200px; margin-bottom:14px;"><canvas id="chart-rel-faixa-leads"></canvas></div>
+              <div class="table-wrap"><table id="table-rel-faixa-leads"><thead><tr><th>Faixa</th><th>Imóveis</th><th>% Cart.</th><th>Leads</th></tr></thead><tbody></tbody></table></div>
+            </div>
+            <div class="panel-card" style="margin-bottom:0;">
+              <div class="panel-header"><div class="panel-title">4. Distribuição por Faixa de Valor (Venda)</div></div>
+              <div style="height:200px; margin-bottom:14px;"><canvas id="chart-rel-faixa-valor"></canvas></div>
+              <div class="table-wrap"><table id="table-rel-faixa-valor"><thead><tr><th>Faixa de Valor</th><th>Imóveis</th><th>Leads</th><th>Leads/Imóvel</th></tr></thead><tbody></tbody></table></div>
+            </div>
+          </div>
+
+          <!-- Linha 3: Leads Últimos 30 Dias -->
+          <div class="panel-card">
+            <div class="panel-header"><div class="panel-title">5. Evolução de Leads nos Últimos 30 Dias</div></div>
+            <div style="height:240px;"><canvas id="chart-rel-30dias"></canvas></div>
+          </div>
+
+          <!-- Linha 4: Top 20 Imóveis -->
+          <div class="panel-card">
+            <div class="panel-header"><div class="panel-title" id="rel-top20-title">6. Destaques — Imóveis com Mais Leads</div></div>
+            <div class="table-wrap">
+              <table id="table-rel-top20">
+                <thead><tr><th style="width:45px;">#</th><th>Imóvel e Detalhes</th><th>Leads</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
   </div>
 
   <script>
-    const STORAGE_KEY = "hub_reais_pass";
-    let dadosGlobais = { hub: [], porBairro: [], porCorretor: [] };
-    let abaAtual = "hub";
-    let sortCol = null;
-    let sortDir = "desc";
-    let chartInstance = null;
-    let ultimasLinhasExibidas = [];
-    let ultimoCabecalhoExibido = [];
-    let timerAutoSync = null;
+    let STATE = {
+      password: sessionStorage.getItem('hub_pwd') || '',
+      data: null,
+      relatorioAtual: null,
+      charts: {}
+    };
 
-    function obterSenhaSalva() {
-      return sessionStorage.getItem(STORAGE_KEY) || "";
+    const $ = id => document.getElementById(id);
+
+    function parseNum(v) {
+      const n = parseFloat(String(v || '0').replace(/R\$/gi, '').replace(/\./g, '').replace(',', '.').trim());
+      return isNaN(n) ? 0 : n;
     }
 
-    function mostrarPainel(visivel) {
-      document.getElementById("tela-senha").style.display = visivel ? "none" : "block";
-      document.getElementById("painel-app").style.display = visivel ? "block" : "none";
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    async function entrarComSenha(event) {
-      event.preventDefault();
-      const senha = document.getElementById("input-senha").value.trim();
-      const erroEl = document.getElementById("auth-erro");
-      erroEl.textContent = "Validando...";
-
-      sessionStorage.setItem(STORAGE_KEY, senha);
-      const ok = await carregarDados(true);
-      if (!ok) {
-        sessionStorage.removeItem(STORAGE_KEY);
-        erroEl.textContent = "Senha inválida. Tente novamente.";
-      } else {
-        erroEl.textContent = "";
-        document.getElementById("input-senha").value = "";
-        mostrarPainel(true);
+    function destroyChart(key) {
+      if (STATE.charts[key]) {
+        STATE.charts[key].destroy();
+        delete STATE.charts[key];
       }
     }
 
-    function sairPainel() {
-      sessionStorage.removeItem(STORAGE_KEY);
-      if (timerAutoSync) clearInterval(timerAutoSync);
-      mostrarPainel(false);
-    }
-
-    function configurarAutoSync() {
-      if (timerAutoSync) {
-        clearInterval(timerAutoSync);
-        timerAutoSync = null;
-      }
-      const ms = parseInt(document.getElementById("intervalo-sync").value, 10);
-      if (ms > 0) {
-        timerAutoSync = setInterval(() => {
-          carregarDados();
-        }, ms);
-      }
-    }
-
-    function formatarHoraSync(isoStr) {
-      const data = isoStr ? new Date(isoStr) : new Date();
-      return data.toLocaleString("pt-BR", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
+    // Navegação Sidebar
+    document.querySelectorAll('.nav-btn[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn[data-tab]').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+        btn.classList.add('active');
+        $('tab-' + btn.dataset.tab).classList.add('active');
       });
-    }
+    });
 
-    function normalizarTexto(v) {
-      return String(v || "")
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "");
-    }
+    // Autenticação
+    async function carregarPainel(pwd) {
+      const errEl = $('login-error');
+      errEl.style.display = 'none';
+      $('login-btn').textContent = 'Verificando...';
 
-    function parseNumero(v) {
-      if (typeof v === "number") return v;
-      const limpo = String(v || "").replace(/[^\d,-]/g, "").replace(",", ".");
-      const n = parseFloat(limpo);
-      return Number.isNaN(n) ? null : n;
-    }
-
-    function extrairDiasSemLead(texto) {
-      const norm = normalizarTexto(texto);
-      if (!norm || norm.includes("recebeu leads hoje")) return 0;
-      const match = norm.match(/(\d+)\s*dia/);
-      return match ? parseInt(match[1], 10) : null;
-    }
-
-    function limitarAteColunaQ(linhas) {
-      // Coluna Q é o índice 16 (A=0 ... Q=16)
-      return linhas.map(linha => linha.slice(0, 17));
-    }
-
-    function obterHubFiltradoPorCotas(minCotas = 50) {
-      const rawLinhas = limitarAteColunaQ(
-        (dadosGlobais.hub || []).filter(r => r.some(c => c !== ""))
-      );
-      if (rawLinhas.length <= 1) return { cabecalho: [], linhas: [] };
-
-      const cabecalho = rawLinhas[0];
-      const idxCotas = cabecalho.findIndex(c => normalizarTexto(c) === "cotas");
-
-      const linhas = rawLinhas.slice(1).filter(linha => {
-        if (idxCotas < 0) return true;
-        const cotasNum = parseNumero(linha[idxCotas]);
-        return cotasNum !== null && cotasNum >= minCotas;
-      });
-
-      return { cabecalho, linhas };
-    }
-
-    function renderizarBarraCota(imoveisHub, cotas) {
-      const atual = parseNumero(imoveisHub) ?? 0;
-      const total = parseNumero(cotas) ?? 0;
-      if (total <= 0) {
-        return `<td>${imoveisHub || 0}</td>`;
-      }
-      const pctReal = Math.round((atual / total) * 100);
-      const pctBarra = Math.min(100, Math.max(0, pctReal));
-      let classeBarra = "";
-      if (pctReal > 100) classeBarra = "excesso";
-      else if (pctReal >= 90) classeBarra = "cheia";
-
-      return `
-        <td>
-          <div class="quota-wrap">
-            <div class="quota-texto">
-              <span>${atual} / ${total}</span>
-              <span>${pctReal}%</span>
-            </div>
-            <div class="quota-trilha">
-              <div class="quota-barra ${classeBarra}" style="width: ${pctBarra}%;"></div>
-            </div>
-          </div>
-        </td>
-      `;
-    }
-
-    function atualizarCards() {
-      const { cabecalho: cab, linhas: dados } = obterHubFiltradoPorCotas(50);
-      if (!cab.length) return;
-
-      const idxDias = cab.findIndex(c => normalizarTexto(c).includes("dias sem"));
-      const idxLeadsHub = cab.findIndex(c => normalizarTexto(c) === "leads hub");
-
-      let inativos15 = 0;
-      let hoje = 0;
-      let somaLeads = 0;
-
-      dados.forEach(linha => {
-        const diasTexto = idxDias >= 0 ? String(linha[idxDias] || "").trim() : "";
-        const dias = extrairDiasSemLead(diasTexto);
-
-        if (dias !== null && dias >= 15) inativos15++;
-        if (normalizarTexto(diasTexto).includes("recebeu leads hoje")) hoje++;
-
-        const numLeads = idxLeadsHub >= 0 ? parseNumero(linha[idxLeadsHub]) : null;
-        if (numLeads !== null) somaLeads += numLeads;
-      });
-
-      document.getElementById("card-clientes").textContent = dados.length;
-      document.getElementById("card-inativos").textContent = inativos15;
-      document.getElementById("card-hoje").textContent = hoje;
-      document.getElementById("card-leads").textContent = somaLeads.toLocaleString("pt-BR");
-    }
-
-    function mudarAba(nomeAba) {
-      abaAtual = nomeAba;
-      sortCol = null;
-      sortDir = "desc";
-
-      document.getElementById("btn-hub").classList.toggle("ativa", nomeAba === "hub");
-      document.getElementById("btn-bairro").classList.toggle("ativa", nomeAba === "porBairro");
-      document.getElementById("btn-corretor").classList.toggle("ativa", nomeAba === "porCorretor");
-      document.getElementById("filtro-status").style.display = nomeAba === "hub" ? "inline-block" : "none";
-
-      renderizarTudo();
-    }
-
-    function clicarOrdenacao(colIndex) {
-      if (sortCol === colIndex) {
-        sortDir = sortDir === "asc" ? "desc" : "asc";
-      } else {
-        sortCol = colIndex;
-        sortDir = "desc";
-      }
-      renderizarTudo();
-    }
-
-    function obterLinhasPreparadas() {
-      const busca = normalizarTexto(document.getElementById("busca").value);
-      const filtroStatus = document.getElementById("filtro-status").value;
-
-      let cabecalho = [];
-      let baseLinhas = [];
-
-      if (abaAtual === "hub") {
-        const hubData = obterHubFiltradoPorCotas(50);
-        cabecalho = hubData.cabecalho;
-        baseLinhas = hubData.linhas;
-      } else {
-        const rawLinhas = (dadosGlobais[abaAtual] || []).filter(r => r.some(c => c !== ""));
-        if (rawLinhas.length > 1) {
-          cabecalho = rawLinhas[0];
-          baseLinhas = rawLinhas.slice(1);
-        }
-      }
-
-      if (!cabecalho.length) {
-        return { cabecalho: [], linhas: [], totalBruto: 0 };
-      }
-
-      const idxDias = cabecalho.findIndex(c => normalizarTexto(c).includes("dias sem"));
-      const idxLeadsDefault = cabecalho.findIndex(c => {
-        const n = normalizarTexto(c);
-        return n === "leads" || n === "leads hub";
-      });
-
-      let linhas = baseLinhas.filter(linha => {
-        const bateBusca = !busca || linha.some(cel => normalizarTexto(cel).includes(busca));
-        if (!bateBusca) return false;
-
-        if (abaAtual === "hub" && filtroStatus !== "todos") {
-          const dias = idxDias >= 0 ? extrairDiasSemLead(linha[idxDias]) : null;
-          if (filtroStatus === "inativo_15") return dias !== null && dias >= 15;
-          if (filtroStatus === "inativo_30") return dias !== null && dias >= 30;
-        }
-        return true;
-      });
-
-      const colAtiva = sortCol !== null ? sortCol : (abaAtual !== "hub" ? idxLeadsDefault : null);
-      const dirAtiva = sortCol !== null ? sortDir : "desc";
-
-      if (colAtiva !== null && colAtiva >= 0) {
-        linhas = [...linhas].sort((a, b) => {
-          const va = a[colAtiva] ?? "";
-          const vb = b[colAtiva] ?? "";
-          const na = parseNumero(va);
-          const nb = parseNumero(vb);
-
-          if (na !== null && nb !== null) {
-            return dirAtiva === "asc" ? na - nb : nb - na;
-          }
-          const comp = String(va).localeCompare(String(vb), "pt-BR", { sensitivity: "base" });
-          return dirAtiva === "asc" ? comp : -comp;
+      try {
+        const res = await fetch('/api/hub', {
+          headers: { 'x-dashboard-password': pwd }
         });
-      }
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error || 'Falha na autenticação.');
 
-      return { cabecalho, linhas, totalBruto: baseLinhas.length };
+        STATE.password = pwd;
+        STATE.data = json;
+        sessionStorage.setItem('hub_pwd', pwd);
+
+        $('login-screen').style.display = 'none';
+        $('app-layout').style.display = 'flex';
+
+        renderizarHub();
+        renderizarBairros();
+        renderizarCorretores();
+        preencherSelectCorretores();
+      } catch (e) {
+        errEl.textContent = e.message;
+        errEl.style.display = 'block';
+        sessionStorage.removeItem('hub_pwd');
+      } finally {
+        $('login-btn').textContent = 'Entrar no painel';
+      }
     }
 
-    function atualizarGrafico(cabecalho, linhas) {
-      const tituloEl = document.getElementById("titulo-grafico");
-      const canvas = document.getElementById("graficoLeads");
+    $('login-btn').addEventListener('click', () => carregarPainel($('password-input').value));
+    $('password-input').addEventListener('keydown', e => { if (e.key === 'Enter') carregarPainel($('password-input').value); });
+    $('refresh-btn').addEventListener('click', () => carregarPainel(STATE.password));
+    $('logout-btn').addEventListener('click', () => {
+      sessionStorage.removeItem('hub_pwd');
+      location.reload();
+    });
 
-      if (!cabecalho.length || !linhas.length) {
-        if (chartInstance) chartInstance.destroy();
-        return;
-      }
+    if (STATE.password) {
+      carregarPainel(STATE.password);
+    }
 
-      let rotulos = [];
-      let valores = [];
+    // ================= ABA HUB =================
+    function renderizarHub() {
+      const { headers, rows } = STATE.data.hub;
+      const idxCotas = headers.findIndex(h => h.toLowerCase().includes('cota'));
+      const idxAtivos = headers.findIndex(h => h.toLowerCase().includes('ativo') || h.toLowerCase().includes('imóve') || h.toLowerCase().includes('imove'));
+      const idxLeads = headers.findIndex(h => h.toLowerCase().includes('lead'));
 
-      if (abaAtual === "hub") {
-        const idxNome = 0;
-        const idxLeads = cabecalho.findIndex(c => normalizarTexto(c) === "leads hub");
-        tituloEl.textContent = "Top 10 (Cotas >= 50) por Leads HUB";
-        const ordenadas = [...linhas]
-          .map(r => ({ nome: String(r[idxNome] || "Sem nome"), val: parseNumero(r[idxLeads >= 0 ? idxLeads : 6]) || 0 }))
-          .sort((a, b) => b.val - a.val)
-          .slice(0, 10);
-        rotulos = ordenadas.map(x => x.nome);
-        valores = ordenadas.map(x => x.val);
-      } else if (abaAtual === "porBairro") {
-        tituloEl.textContent = "Top 10 bairros por volume de leads";
-        const ordenadas = [...linhas]
-          .map(r => ({ nome: String(r[0] || "Sem bairro"), val: parseNumero(r[1]) || 0 }))
-          .sort((a, b) => b.val - a.val)
-          .slice(0, 10);
-        rotulos = ordenadas.map(x => x.nome);
-        valores = ordenadas.map(x => x.val);
-      } else {
-        const idxLeads = cabecalho.findIndex(c => normalizarTexto(c) === "leads");
-        const idxBairro = cabecalho.findIndex(c => normalizarTexto(c) === "bairro");
-        tituloEl.textContent = "Top 10 registros (Corretor / Bairro) por leads";
-        const ordenadas = [...linhas]
-          .map(r => {
-            const corretor = String(r[0] || "Sem corretor");
-            const bairro = idxBairro >= 0 && r[idxBairro] ? ` (${r[idxBairro]})` : "";
-            return { nome: corretor + bairro, val: parseNumero(r[idxLeads >= 0 ? idxLeads : r.length - 1]) || 0 };
-          })
-          .sort((a, b) => b.val - a.val)
-          .slice(0, 10);
-        rotulos = ordenadas.map(x => x.nome);
-        valores = ordenadas.map(x => x.val);
-      }
+      const cCotas = idxCotas >= 0 ? idxCotas : 2;
+      const cAtivos = idxAtivos >= 0 ? idxAtivos : 3;
+      const cLeads = idxLeads >= 0 ? idxLeads : 4;
 
-      if (chartInstance) chartInstance.destroy();
+      let totalCotas = 0, totalAtivos = 0, totalLeads = 0;
+      let alta = 0, media = 0, baixa = 0;
 
-      chartInstance = new Chart(canvas, {
-        type: "bar",
+      rows.forEach(r => {
+        const cotas = parseNum(r[cCotas]);
+        const ativos = parseNum(r[cAtivos]);
+        const leads = parseNum(r[cLeads]);
+        totalCotas += cotas;
+        totalAtivos += ativos;
+        totalLeads += leads;
+        const pct = cotas > 0 ? (ativos / cotas) * 100 : 0;
+        if (pct >= 80) alta++;
+        else if (pct >= 50) media++;
+        else baixa++;
+      });
+
+      $('hub-kpis').innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-icon blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+          <div><div class="kpi-label">Contas Ativas (&ge;50 cotas)</div><div class="kpi-value">${rows.length}</div></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 12l2 2 4-4"/></svg></div>
+          <div><div class="kpi-label">Cotas Contratadas</div><div class="kpi-value">${totalCotas.toLocaleString('pt-BR')}</div></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon amber"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
+          <div><div class="kpi-label">Imóveis Ativos</div><div class="kpi-value">${totalAtivos.toLocaleString('pt-BR')}</div></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon rose"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+          <div><div class="kpi-label">Leads Totais no HUB</div><div class="kpi-value">${totalLeads.toLocaleString('pt-BR')}</div></div>
+        </div>
+      `;
+
+      // Gráfico Top 10
+      const top10 = rows.slice().sort((a, b) => parseNum(b[cLeads]) - parseNum(a[cLeads])).slice(0, 10);
+      destroyChart('hubTop');
+      STATE.charts.hubTop = new Chart($('chart-hub-top'), {
+        type: 'bar',
         data: {
-          labels: rotulos,
+          labels: top10.map(r => String(r[0]).slice(0, 22)),
           datasets: [{
-            label: "Leads",
-            data: valores,
-            backgroundColor: "rgba(59, 130, 246, 0.72)",
-            borderColor: "#60a5fa",
-            borderWidth: 1,
+            label: 'Leads',
+            data: top10.map(r => parseNum(r[cLeads])),
+            backgroundColor: '#3b82f6',
             borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } },
+            y: { grid: { display: false }, ticks: { color: '#e2e8f0', font: { size: 11 } } }
+          }
+        }
+      });
+
+      // Gráfico Saúde
+      destroyChart('hubSaude');
+      STATE.charts.hubSaude = new Chart($('chart-hub-saude'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Alta (≥ 80%)', 'Média (50% - 79%)', 'Baixa (< 50%)'],
+          datasets: [{
+            data: [alta, media, baixa],
+            backgroundColor: ['#10b981', '#f59e0b', '#ef4444'],
+            borderWidth: 0
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
-            legend: { display: false }
-          },
-          scales: {
-            x: {
-              ticks: { color: "#cbd5e1", maxRotation: 25, minRotation: 0, font: { size: 11 } },
-              grid: { color: "rgba(148, 163, 184, 0.08)" }
-            },
-            y: {
-              ticks: { color: "#cbd5e1", font: { size: 11 } },
-              grid: { color: "rgba(148, 163, 184, 0.12)" }
-            }
+            legend: { position: 'bottom', labels: { color: '#e2e8f0', padding: 14 } }
           }
         }
       });
+
+      const thead = $('table-hub').querySelector('thead');
+      thead.innerHTML = '<tr>' + headers.map(h => `<th>${esc(h)}</th>`).join('') + '<th>Ocupação</th></tr>';
+
+      const filtrarHub = () => {
+        const termo = $('hub-search').value.toLowerCase();
+        const faixa = $('hub-faixa-filter').value;
+        const filtradas = rows.filter(r => {
+          const matchTexto = !termo || r.some(c => String(c || '').toLowerCase().includes(termo));
+          const cotas = parseNum(r[cCotas]);
+          const ativos = parseNum(r[cAtivos]);
+          const pct = cotas > 0 ? (ativos / cotas) * 100 : 0;
+          const matchFaixa = faixa === 'all'
+            || (faixa === 'alta' && pct >= 80)
+            || (faixa === 'media' && pct >= 50 && pct < 80)
+            || (faixa === 'baixa' && pct < 50);
+          return matchTexto && matchFaixa;
+        });
+
+        $('hub-count').textContent = filtradas.length;
+        const tbody = $('table-hub').querySelector('tbody');
+        tbody.innerHTML = filtradas.map(r => {
+          const cotas = parseNum(r[cCotas]);
+          const ativos = parseNum(r[cAtivos]);
+          const pct = cotas > 0 ? Math.round((ativos / cotas) * 100) : 0;
+          const cls = pct >= 80 ? 'badge-ok' : (pct >= 50 ? 'badge-warn' : 'badge-danger');
+          return '<tr>' + headers.map((_, i) => `<td>${esc(r[i] || '')}</td>`).join('') +
+            `<td><span class="badge ${cls}">${pct}%</span></td></tr>`;
+        }).join('');
+      };
+
+      $('hub-search').oninput = filtrarHub;
+      $('hub-faixa-filter').onchange = filtrarHub;
+      filtrarHub();
     }
 
-    function renderizarTudo() {
-      const statusEl = document.getElementById("status");
-      const wrapEl = document.getElementById("wrap-tabela");
-      const { cabecalho, linhas, totalBruto } = obterLinhasPreparadas();
+    // ================= ABA BAIRROS =================
+    function renderizarBairros() {
+      const { headers, rows } = STATE.data.bairro;
+      const top15 = rows.slice(0, 15);
+      destroyChart('bairro');
+      STATE.charts.bairro = new Chart($('chart-bairro'), {
+        type: 'bar',
+        data: {
+          labels: top15.map(r => r[0]),
+          datasets: [{
+            label: 'Leads',
+            data: top15.map(r => parseNum(r[r.length - 1] || r[1])),
+            backgroundColor: '#10b981',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#e2e8f0' } },
+            y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } }
+          }
+        }
+      });
 
-      ultimoCabecalhoExibido = cabecalho;
-      ultimasLinhasExibidas = linhas;
+      $('table-bairro').querySelector('thead').innerHTML = '<tr>' + headers.map(h => `<th>${esc(h)}</th>`).join('') + '</tr>';
+      const filtrar = () => {
+        const t = $('bairro-search').value.toLowerCase();
+        const list = rows.filter(r => !t || r.some(c => String(c || '').toLowerCase().includes(t)));
+        $('table-bairro').querySelector('tbody').innerHTML = list.map(r =>
+          '<tr>' + headers.map((_, i) => `<td>${esc(r[i] || '')}</td>`).join('') + '</tr>'
+        ).join('');
+      };
+      $('bairro-search').oninput = filtrar;
+      filtrar();
+    }
 
-      if (!cabecalho.length || !linhas.length) {
-        wrapEl.style.display = "none";
-        atualizarGrafico([], []);
-        statusEl.textContent = totalBruto === 0
-          ? "Nenhum dado encontrado para este critério."
-          : `0 de ${totalBruto} registros correspondem ao filtro atual.`;
+    // ================= ABA CORRETORES =================
+    function renderizarCorretores() {
+      const { headers, rows } = STATE.data.corretor;
+      const mapaSoma = new Map();
+      rows.forEach(r => {
+        const nome = String(r[0] || '').trim();
+        if (!nome || nome.toLowerCase() === 'total') return;
+        const leads = parseNum(r[r.length - 1]);
+        mapaSoma.set(nome, (mapaSoma.get(nome) || 0) + leads);
+      });
+      const ranking = Array.from(mapaSoma.entries()).sort((a, b) => b[1] - a[1]).slice(0, 15);
+
+      destroyChart('corretor');
+      STATE.charts.corretor = new Chart($('chart-corretor'), {
+        type: 'bar',
+        data: {
+          labels: ranking.map(r => r[0].slice(0, 24)),
+          datasets: [{
+            label: 'Leads',
+            data: ranking.map(r => r[1]),
+            backgroundColor: '#6366f1',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#e2e8f0' } },
+            y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } }
+          }
+        }
+      });
+
+      $('table-corretor').querySelector('thead').innerHTML = '<tr>' + headers.map(h => `<th>${esc(h)}</th>`).join('') + '</tr>';
+      const filtrar = () => {
+        const t = $('corretor-search').value.toLowerCase();
+        const list = rows.filter(r => !t || r.some(c => String(c || '').toLowerCase().includes(t))).slice(0, 300);
+        $('table-corretor').querySelector('tbody').innerHTML = list.map(r =>
+          '<tr>' + headers.map((_, i) => `<td>${esc(r[i] || '')}</td>`).join('') + '</tr>'
+        ).join('');
+      };
+      $('corretor-search').oninput = filtrar;
+      filtrar();
+    }
+
+    // ================= ABA RELATÓRIO EXECUTIVO =================
+    function preencherSelectCorretores() {
+      const sel = $('rel-corretor-select');
+      const lista = STATE.data.corretores || [];
+      sel.innerHTML = '<option value="">Selecione um corretor...</option>' +
+        lista.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+    }
+
+    $('rel-periodo-select').addEventListener('change', () => {
+      const p = $('rel-periodo-select').value;
+      const hoje = new Date();
+      const fmtIso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      if (p === 'all') {
+        $('rel-data-ini').value = '';
+        $('rel-data-fim').value = '';
+      } else if (p === '7d') {
+        $('rel-data-ini').value = fmtIso(new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - 7));
+        $('rel-data-fim').value = fmtIso(hoje);
+      } else if (p === '30d') {
+        $('rel-data-ini').value = fmtIso(new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - 30));
+        $('rel-data-fim').value = fmtIso(hoje);
+      } else if (p === '90d') {
+        $('rel-data-ini').value = fmtIso(new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - 90));
+        $('rel-data-fim').value = fmtIso(hoje);
+      } else if (p === 'mes_atual') {
+        $('rel-data-ini').value = fmtIso(new Date(hoje.getFullYear(), hoje.getMonth(), 1));
+        $('rel-data-fim').value = fmtIso(hoje);
+      } else if (p === 'mes_anterior') {
+        $('rel-data-ini').value = fmtIso(new Date(hoje.getFullYear(), hoje.getMonth() - 1, 1));
+        $('rel-data-fim').value = fmtIso(new Date(hoje.getFullYear(), hoje.getMonth(), 0));
+      }
+    });
+
+    $('rel-gerar-btn').addEventListener('click', async () => {
+      const corretor = $('rel-corretor-select').value;
+      if (!corretor) {
+        alert('Selecione um corretor antes de carregar o diagnóstico.');
         return;
       }
 
-      const idxDias = cabecalho.findIndex(c => normalizarTexto(c).includes("dias sem"));
-      const idxCotas = cabecalho.findIndex(c => normalizarTexto(c) === "cotas");
-      const idxImoveisHub = cabecalho.findIndex(c => normalizarTexto(c) === "imoveis no hub");
+      $('relatorio-empty').style.display = 'none';
+      $('relatorio-content').style.display = 'none';
+      $('relatorio-loading').style.display = 'block';
+      $('rel-pdf-btn').disabled = true;
 
-      const thead = document.querySelector("#tabela thead");
-      const tbody = document.querySelector("#tabela tbody");
-
-      thead.innerHTML = "<tr>" + cabecalho.map((c, idx) => {
-        const seta = sortCol === idx ? (sortDir === "asc" ? " ▲" : " ▼") : "";
-        return `<th onclick="clicarOrdenacao(${idx})">${c || ""}${seta}</th>`;
-      }).join("") + "</tr>";
-
-      tbody.innerHTML = linhas.map(linha => {
-        const textoDias = idxDias >= 0 ? String(linha[idxDias] || "").trim() : "";
-        const dias = extrairDiasSemLead(textoDias);
-
-        const ehCritico = abaAtual === "hub" && dias !== null && dias >= 15;
-        const ehAlerta = abaAtual === "hub" && !ehCritico && dias !== null && dias >= 4;
-
-        let classeLinha = "";
-        if (ehCritico) classeLinha = "linha-critica";
-        else if (ehAlerta) classeLinha = "linha-alerta";
-
-        const celulas = cabecalho.map((_, i) => {
-          const val = linha[i] ?? "";
-
-          if (abaAtual === "hub" && i === idxImoveisHub && idxCotas >= 0) {
-            return renderizarBarraCota(val, linha[idxCotas]);
-          }
-
-          if (abaAtual === "hub" && i === idxDias && val) {
-            if (dias !== null && dias >= 15) return `<td><span class="badge badge-err">${val}</span></td>`;
-            if (dias !== null && dias >= 4) return `<td><span class="badge badge-warn">${val}</span></td>`;
-            if (normalizarTexto(val).includes("recebeu leads hoje")) return `<td><span class="badge badge-ok">${val}</span></td>`;
-          }
-
-          return `<td>${val}</td>`;
-        }).join("");
-
-        return `<tr class="${classeLinha}">${celulas}</tr>`;
-      }).join("");
-
-      atualizarGrafico(cabecalho, linhas);
-      statusEl.textContent = `Exibindo ${linhas.length} de ${totalBruto} registros (clique em um cabeçalho para ordenar)`;
-      wrapEl.style.display = "block";
-    }
-
-    function exportarCSV() {
-      if (!ultimoCabecalhoExibido.length || !ultimasLinhasExibidas.length) return;
-
-      const escapar = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-      const linhasCSV = [
-        ultimoCabecalhoExibido.map(escapar).join(";"),
-        ...ultimasLinhasExibidas.map(r => ultimoCabecalhoExibido.map((_, i) => escapar(r[i] ?? "")).join(";"))
-      ];
-
-      const blob = new Blob(["\uFEFF" + linhasCSV.join("\n")], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `hub-reais-${abaAtual}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    async function carregarDados(silencioso = false) {
-      const statusEl = document.getElementById("status");
-      if (!silencioso) statusEl.textContent = "Carregando dados da planilha...";
+      const params = new URLSearchParams({
+        mode: 'relatorio',
+        corretor,
+        dataIni: $('rel-data-ini').value,
+        dataFim: $('rel-data-fim').value
+      });
 
       try {
-        const senha = obterSenhaSalva();
-        const resp = await fetch("/api/hub", {
-          headers: senha ? { "x-dashboard-password": senha } : {},
+        const res = await fetch('/api/hub?' + params.toString(), {
+          headers: { 'x-dashboard-password': STATE.password }
         });
-        const data = await resp.json();
+        const rel = await res.json();
+        if (!res.ok) throw new Error(rel.error || 'Erro ao gerar relatório.');
 
-        if (resp.status === 401) {
-          mostrarPainel(false);
-          return false;
-        }
-
-        if (!resp.ok) {
-          if (!silencioso) {
-            statusEl.textContent = "Erro: " + (data.detalhe || data.error || "Falha na API");
-          }
-          return false;
-        }
-
-        dadosGlobais = data;
-        document.getElementById("ultima-sync").textContent =
-          `Última sincronização: ${formatarHoraSync(data.sincronizadoEm)}`;
-        atualizarCards();
-        renderizarTudo();
-        return true;
+        STATE.relatorioAtual = rel;
+        renderizarRelatorioNaTela(rel);
+        $('relatorio-loading').style.display = 'none';
+        $('relatorio-content').style.display = 'block';
+        $('rel-pdf-btn').disabled = false;
       } catch (e) {
-        if (!silencioso) {
-          statusEl.textContent = "Falha ao conectar com /api/hub: " + e.message;
-        }
-        return false;
+        $('relatorio-loading').style.display = 'none';
+        $('relatorio-empty').textContent = 'Erro: ' + e.message;
+        $('relatorio-empty').style.display = 'block';
       }
+    });
+
+    function renderizarRelatorioNaTela(rel) {
+      $('rel-nome-corretor').textContent = rel.corretorFormatado;
+      $('rel-data-emissao').textContent = new Date().toLocaleDateString('pt-BR');
+
+      if (rel.logoUrl) {
+        $('rel-logo-img').src = rel.logoUrl;
+        $('rel-logo-img').style.display = 'block';
+      } else {
+        $('rel-logo-img').style.display = 'none';
+      }
+
+      $('rel-kpis').innerHTML = `
+        <div class="kpi-card"><div class="kpi-icon blue"><strong>IMV</strong></div><div><div class="kpi-label">Imóveis na Carteira</div><div class="kpi-value">${rel.totalImoveis}</div></div></div>
+        <div class="kpi-card"><div class="kpi-icon green"><strong>LDS</strong></div><div><div class="kpi-label">Total de Leads</div><div class="kpi-value">${rel.totalLeads}</div></div></div>
+        <div class="kpi-card"><div class="kpi-icon amber"><strong>MÉD</strong></div><div><div class="kpi-label">Média Leads / Imóvel</div><div class="kpi-value">${rel.mediaLeads}</div></div></div>
+        <div class="kpi-card"><div class="kpi-icon rose"><strong>TOP</strong></div><div><div class="kpi-label">Bairro Destaque</div><div class="kpi-value" style="font-size:15px;">${esc(rel.bairroDestaque)}</div></div></div>
+      `;
+
+      const stripPartes = [];
+      if (rel.dadosHub) {
+        stripPartes.push(`<span><strong>Leads desde:</strong> ${esc(rel.dadosHub.leadsDesde)}</span>`);
+        stripPartes.push(`<span><strong>Leads/dia:</strong> ${esc(rel.dadosHub.leadsPorDia)}</span>`);
+        stripPartes.push(`<span><strong>Último lead:</strong> ${esc(rel.dadosHub.ultimoLead)}</span>`);
+      }
+      if (rel.funilRitmo) {
+        stripPartes.push(`<span><strong>Ritmo:</strong> ${esc(rel.funilRitmo)}</span>`);
+      }
+      $('rel-hub-strip').innerHTML = stripPartes.join('');
+
+      // 1. Gráfico Bairros
+      destroyChart('relBairros');
+      STATE.charts.relBairros = new Chart($('chart-rel-bairros'), {
+        type: 'bar',
+        data: {
+          labels: rel.bairros.map(b => b.label),
+          datasets: [{ label: 'Leads', data: rel.bairros.map(b => b.leads), backgroundColor: '#3b82f6', borderRadius: 5 }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } },
+            y: { grid: { display: false }, ticks: { color: '#e2e8f0' } }
+          }
+        }
+      });
+
+      // 2. Gráfico e Tabela Finalidade
+      destroyChart('relFinalidade');
+      STATE.charts.relFinalidade = new Chart($('chart-rel-finalidade'), {
+        type: 'bar',
+        data: {
+          labels: rel.finalidade.map(f => f.label),
+          datasets: [
+            { label: 'Imóveis', data: rel.finalidade.map(f => f.imoveis), backgroundColor: '#64748b', borderRadius: 4 },
+            { label: 'Leads', data: rel.finalidade.map(f => f.leads), backgroundColor: '#3b82f6', borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#e2e8f0' } } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#e2e8f0' } },
+            y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } }
+          }
+        }
+      });
+      $('table-rel-finalidade').querySelector('tbody').innerHTML = rel.finalidade.map(r => {
+        const med = r.imoveis > 0 ? (r.leads / r.imoveis).toFixed(1).replace('.', ',') : '0,0';
+        return `<tr><td>${esc(r.label)}</td><td>${r.imoveis}</td><td><strong>${r.leads}</strong></td><td>${med}</td></tr>`;
+      }).join('');
+
+      // 3. Faixa de Leads
+      destroyChart('relFaixaLeads');
+      STATE.charts.relFaixaLeads = new Chart($('chart-rel-faixa-leads'), {
+        type: 'bar',
+        data: {
+          labels: rel.faixaLeads.map(f => f.label),
+          datasets: [
+            { label: 'Imóveis', data: rel.faixaLeads.map(f => f.imoveis), backgroundColor: '#64748b', borderRadius: 4 },
+            { label: 'Leads', data: rel.faixaLeads.map(f => f.leads), backgroundColor: '#10b981', borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#e2e8f0' } } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#e2e8f0', font: { size: 11 } } },
+            y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } }
+          }
+        }
+      });
+      $('table-rel-faixa-leads').querySelector('tbody').innerHTML = rel.faixaLeads.map(r => {
+        const pct = rel.totalImoveis > 0 ? ((r.imoveis / rel.totalImoveis) * 100).toFixed(1).replace('.', ',') + '%' : '0,0%';
+        return `<tr><td>${esc(r.label)}</td><td>${r.imoveis}</td><td>${pct}</td><td><strong>${r.leads}</strong></td></tr>`;
+      }).join('');
+
+      // 4. Faixa de Valor
+      destroyChart('relFaixaValor');
+      STATE.charts.relFaixaValor = new Chart($('chart-rel-faixa-valor'), {
+        type: 'bar',
+        data: {
+          labels: rel.faixaValor.map(f => f.label),
+          datasets: [
+            { label: 'Imóveis', data: rel.faixaValor.map(f => f.imoveis), backgroundColor: '#64748b', borderRadius: 4 },
+            { label: 'Leads', data: rel.faixaValor.map(f => f.leads), backgroundColor: '#f59e0b', borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#e2e8f0' } } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#e2e8f0', font: { size: 10 } } },
+            y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } }
+          }
+        }
+      });
+      $('table-rel-faixa-valor').querySelector('tbody').innerHTML = rel.faixaValor.map(r => {
+        const med = r.imoveis > 0 ? (r.leads / r.imoveis).toFixed(1).replace('.', ',') : '0,0';
+        return `<tr><td>${esc(r.label)}</td><td>${r.imoveis}</td><td><strong>${r.leads}</strong></td><td>${med}</td></tr>`;
+      }).join('');
+
+      // 5. Leads Últimos 30 Dias
+      destroyChart('rel30Dias');
+      STATE.charts.rel30Dias = new Chart($('chart-rel-30dias'), {
+        type: 'bar',
+        data: {
+          labels: rel.leads30Dias.map(d => d.data),
+          datasets: [{ label: 'Leads', data: rel.leads30Dias.map(d => d.leads), backgroundColor: '#3b82f6', borderRadius: 4 }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 10 } } },
+            y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } }
+          }
+        }
+      });
+
+      // 6. Top 20 Imóveis
+      const lista = rel.top20Imoveis || [];
+      $('rel-top20-title').textContent = `6. Destaques — ${lista.length} Imóveis com Mais Leads`;
+      $('table-rel-top20').querySelector('tbody').innerHTML = lista.map((it, idx) => {
+        const loc = [it.endereco, it.numero ? `nº ${it.numero}` : '', it.complemento, it.bairro ? `(${it.bairro})` : ''].filter(Boolean).join(', ');
+        const det = [it.tipo, it.finalidade, it.quartos ? `${it.quartos} quartos` : '', it.areaUtil ? `${it.areaUtil} m²` : '', it.preco].filter(Boolean).join(' • ');
+        return `<tr>
+          <td><strong>${idx + 1}</strong></td>
+          <td class="wrap-cell">
+            <div><strong>${esc(it.nome)}</strong> ${it.codigo ? `<span style="color:#94a3b8;">[${esc(it.codigo)}]</span>` : ''}</div>
+            ${loc ? `<div class="sub-text">${esc(loc)}</div>` : ''}
+            ${det ? `<div class="sub-text">${esc(det)}</div>` : ''}
+          </td>
+          <td><strong>${it.leads}</strong></td>
+        </tr>`;
+      }).join('');
     }
 
-    (async function iniciar() {
-      const senhaSalva = obterSenhaSalva();
-      if (senhaSalva) {
-        const ok = await carregarDados(true);
-        if (ok) {
-          mostrarPainel(true);
-          return;
+    // ================= EXPORTAÇÃO EM PDF EXECUTIVO (IDENTIDADE RELATÓRIO.GS) =================
+    $('rel-pdf-btn').addEventListener('click', () => {
+      const rel = STATE.relatorioAtual;
+      if (!rel) return;
+
+      const svgBarras = (itens, keyVal, cor, wTot, wLabel) => {
+        if (!itens || !itens.length) return '<p style="color:#64748b;font-size:10px;">Sem dados registrados.</p>';
+        const maxVal = Math.max(...itens.map(d => Number(d[keyVal]) || 0), 1);
+        const hRow = 23;
+        const hTot = itens.length * hRow + 8;
+        const wBar = wTot - wLabel - 50;
+        let s = `<svg width="${wTot}" height="${hTot}" xmlns="http://www.w3.org/2000/svg" style="font-family:'Nunito',sans-serif;">`;
+        itens.forEach((it, i) => {
+          const y = i * hRow + 4;
+          const val = Number(it[keyVal]) || 0;
+          const w = Math.max(2, Math.round((val / maxVal) * wBar));
+          const lbl = esc(String(it.label || it.nome || '').slice(0, Math.floor(wLabel / 6.2)));
+          s += `<text x="0" y="${y + 13}" font-size="10.5" font-weight="600" fill="#334155">${lbl}</text>`;
+          s += `<rect x="${wLabel}" y="${y + 2}" width="${wBar}" height="14" rx="3" fill="#f1f5f9"/>`;
+          s += `<rect x="${wLabel}" y="${y + 2}" width="${w}" height="14" rx="3" fill="${cor}"/>`;
+          s += `<text x="${wLabel + w + 6}" y="${y + 13}" font-size="10.5" font-weight="700" fill="#0f172a">${val}</text>`;
+        });
+        return s + '</svg>';
+      };
+
+      const svgDuplo = (itens, wTot, wLabel) => {
+        if (!itens || !itens.length) return '<p style="color:#64748b;font-size:10px;">Sem dados registrados.</p>';
+        const maxEsc = Math.max(...itens.map(d => Math.max(d.imoveis || 0, d.leads || 0)), 1);
+        const hRow = 29;
+        const hTot = itens.length * hRow + 24;
+        const wBar = wTot - wLabel - 115;
+        let s = `<svg width="${wTot}" height="${hTot}" xmlns="http://www.w3.org/2000/svg" style="font-family:'Nunito',sans-serif;">`;
+        s += `<rect x="${wLabel}" y="2" width="10" height="10" rx="2" fill="#94a3b8"/><text x="${wLabel + 14}" y="11" font-size="10" font-weight="600" fill="#475569">Imóveis</text>`;
+        s += `<rect x="${wLabel + 72}" y="2" width="10" height="10" rx="2" fill="#1e3a5f"/><text x="${wLabel + 86}" y="11" font-size="10" font-weight="600" fill="#475569">Leads</text>`;
+        itens.forEach((it, i) => {
+          const y = i * hRow + 22;
+          const wIm = it.imoveis > 0 ? Math.max(3, Math.round((it.imoveis / maxEsc) * wBar)) : 0;
+          const wLd = it.leads > 0 ? Math.max(3, Math.round((it.leads / maxEsc) * wBar)) : 0;
+          s += `<text x="0" y="${y + 13}" font-size="10.5" font-weight="600" fill="#334155">${esc(it.label)}</text>`;
+          s += `<rect x="${wLabel}" y="${y}" width="${wIm}" height="8" rx="2" fill="#94a3b8"/><text x="${wLabel + wIm + 5}" y="${y + 7.5}" font-size="9.5" font-weight="600" fill="#64748b">${it.imoveis} imóveis</text>`;
+          s += `<rect x="${wLabel}" y="${y + 10}" width="${wLd}" height="9" rx="2" fill="#1e3a5f"/><text x="${wLabel + wLd + 5}" y="${y + 18}" font-size="9.5" font-weight="700" fill="#0f172a">${it.leads} leads</text>`;
+        });
+        return s + '</svg>';
+      };
+
+      const svg30Dias = (itens, wTot, hTot) => {
+        const maxV = Math.max(5, ...itens.map(d => d.leads));
+        const mE = 34, mD = 14, mT = 24, mB = 44;
+        const wP = wTot - mE - mD, hP = hTot - mT - mB;
+        const step = wP / itens.length;
+        const wCol = Math.max(6, Math.min(20, Math.floor(step * 0.66)));
+        let s = `<svg width="${wTot}" height="${hTot}" xmlns="http://www.w3.org/2000/svg" style="font-family:'Nunito',sans-serif;">`;
+        for (let g = 0; g <= 4; g++) {
+          const frac = g / 4;
+          const yG = mT + hP - frac * hP;
+          s += `<line x1="${mE}" y1="${yG.toFixed(1)}" x2="${wTot - mD}" y2="${yG.toFixed(1)}" stroke="#e2e8f0" stroke-width="1"/>`;
+          s += `<text x="${mE - 6}" y="${(yG + 3.5).toFixed(1)}" font-size="10" font-weight="600" fill="#64748b" text-anchor="end">${Math.round(frac * maxV)}</text>`;
         }
-        sessionStorage.removeItem(STORAGE_KEY);
-      }
-      mostrarPainel(false);
-    })();
+        itens.forEach((it, idx) => {
+          const cx = mE + (idx + 0.5) * step;
+          const hC = it.leads > 0 ? Math.max(3, Math.round((it.leads / maxV) * hP)) : 0;
+          const yC = mT + hP - hC;
+          if (it.leads > 0) {
+            s += `<rect x="${Math.round(cx - wCol / 2)}" y="${yC}" width="${wCol}" height="${hC}" rx="2.5" fill="#1e3a5f"/>`;
+            s += `<text x="${cx.toFixed(1)}" y="${yC - 4}" font-size="9" font-weight="700" fill="#0f172a" text-anchor="middle">${it.leads}</text>`;
+          }
+          const yT = mT + hP + 14;
+          s += `<text x="${cx.toFixed(1)}" y="${yT}" font-size="9" font-weight="600" fill="#475569" text-anchor="end" transform="rotate(-45 ${cx.toFixed(1)} ${yT})">${esc(it.data)}</text>`;
+        });
+        return s + '</svg>';
+      };
+
+      const dataEmissao = new Date().toLocaleDateString('pt-BR');
+      const win = window.open('', '_blank');
+      win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8">
+        <title>Relatorio_Desempenho_${esc(rel.corretorFormatado)}</title>
+        <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+        <style>
+          @page { size: A4 portrait; margin: 12mm 14mm; }
+          * { box-sizing: border-box; }
+          body { font-family: 'Nunito', sans-serif; color: #1e293b; margin: 0; font-size: 11px; line-height: 1.35; }
+          .header { border-bottom: 2px solid #1e3a5f; padding-bottom: 10px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+          .header-brand { display: flex; align-items: center; gap: 14px; }
+          .logo-img { max-height: 54px; max-width: 120px; object-fit: contain; }
+          .corretor-nome { font-size: 19px; font-weight: 800; color: #0f172a; margin: 0 0 2px 0; }
+          .sub { font-size: 11.5px; font-weight: 700; color: #1e3a5f; text-transform: uppercase; }
+          .kpis { width: 100%; border-collapse: separate; border-spacing: 8px 0; margin: 0 -8px 8px -8px; }
+          .kpi-card { background: #f8fafc; border: 1px solid #e2e8f0; border-top: 3px solid #1e3a5f; border-radius: 6px; padding: 8px 11px; width: 25%; }
+          .kpi-label { font-size: 9.5px; text-transform: uppercase; color: #64748b; font-weight: 700; }
+          .kpi-value { font-size: 16px; font-weight: 800; color: #0f172a; }
+          .hub-strip { display: flex; flex-wrap: wrap; gap: 12px; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 6px; padding: 7px 12px; margin-bottom: 12px; font-size: 10px; }
+          .section { margin-bottom: 14px; break-inside: avoid; }
+          .section-title { font-size: 12px; font-weight: 800; color: #1e3a5f; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; margin-bottom: 8px; text-transform: uppercase; }
+          .card { border: 1px solid #e2e8f0; border-radius: 6px; padding: 9px 12px; }
+          table.data { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+          table.data th { background: #f1f5f9; text-align: left; padding: 5px 8px; border-bottom: 1px solid #cbd5e1; }
+          table.data td { padding: 5px 8px; border-bottom: 1px solid #f1f5f9; }
+          .num { text-align: right !important; }
+          .sub-linha { font-size: 9.5px; color: #64748b; }
+        </style></head><body>
+        <div class="header">
+          <div class="header-brand">
+            ${rel.logoUrl ? `<img class="logo-img" src="${esc(rel.logoUrl)}" />` : ''}
+            <div>
+              <div class="sub">Relatório de Desempenho da Carteira</div>
+              <h1 class="corretor-nome">${esc(rel.corretorFormatado)}</h1>
+              <div style="font-size:10.5px;color:#475569;font-weight:600;">Diagnóstico RE.AI.s elaborado pela Equipe de Sucesso do Cliente.</div>
+            </div>
+          </div>
+          <div style="text-align:right;font-size:10.5px;"><strong>Emissão:</strong> ${dataEmissao}</div>
+        </div>
+
+        <table class="kpis"><tr>
+          <td class="kpi-card"><div class="kpi-label">Imóveis na Carteira</div><div class="kpi-value">${rel.totalImoveis}</div></td>
+          <td class="kpi-card"><div class="kpi-label">Total de Leads</div><div class="kpi-value">${rel.totalLeads}</div></td>
+          <td class="kpi-card"><div class="kpi-label">Média Leads / Imóvel</div><div class="kpi-value">${rel.mediaLeads}</div></td>
+          <td class="kpi-card"><div class="kpi-label">Bairro Destaque</div><div class="kpi-value" style="font-size:13px;">${esc(rel.bairroDestaque)}</div></td>
+        </tr></table>
+
+        <div class="hub-strip">
+          ${rel.dadosHub ? `<span><strong>Leads desde:</strong> ${esc(rel.dadosHub.leadsDesde)}</span><span><strong>Leads/dia:</strong> ${esc(rel.dadosHub.leadsPorDia)}</span><span><strong>Último lead:</strong> ${esc(rel.dadosHub.ultimoLead)}</span>` : ''}
+          <span><strong>Ritmo:</strong> ${esc(rel.funilRitmo)}</span>
+        </div>
+
+        <div class="section"><div class="section-title">1. Bairros com maior quantidade de leads</div><div class="card">${svgBarras(rel.bairros, 'leads', '#1e3a5f', 680, 140)}</div></div>
+
+        <div class="section">
+          <div class="section-title">2. Desempenho por Finalidade</div>
+          <div class="card" style="margin-bottom:8px;">${svgDuplo(rel.finalidade, 680, 130)}</div>
+          <table class="data"><thead><tr><th>Finalidade</th><th class="num">Imóveis</th><th class="num">Leads</th><th class="num">Leads/Imóveis</th></tr></thead>
+          <tbody>${rel.finalidade.map(r => `<tr><td>${esc(r.label)}</td><td class="num">${r.imoveis}</td><td class="num"><strong>${r.leads}</strong></td><td class="num">${r.imoveis > 0 ? (r.leads / r.imoveis).toFixed(1).replace('.', ',') : '0,0'}</td></tr>`).join('')}</tbody></table>
+        </div>
+
+        <div class="section">
+          <div class="section-title">3. Eficiência por Faixa de Leads</div>
+          <div class="card" style="margin-bottom:8px;">${svgDuplo(rel.faixaLeads, 680, 150)}</div>
+          <table class="data"><thead><tr><th>Faixa de Leads</th><th class="num">Imóveis</th><th class="num">% Cart.</th><th class="num">Leads</th></tr></thead>
+          <tbody>${rel.faixaLeads.map(r => `<tr><td>${esc(r.label)}</td><td class="num">${r.imoveis}</td><td class="num">${rel.totalImoveis > 0 ? ((r.imoveis / rel.totalImoveis) * 100).toFixed(1).replace('.', ',') + '%' : '0,0%'}</td><td class="num"><strong>${r.leads}</strong></td></tr>`).join('')}</tbody></table>
+        </div>
+
+        <div class="section">
+          <div class="section-title">4. Distribuição por Faixa de Valor (Venda)</div>
+          <div class="card" style="margin-bottom:8px;">${svgDuplo(rel.faixaValor, 680, 170)}</div>
+          <table class="data"><thead><tr><th>Faixa de Valor</th><th class="num">Imóveis</th><th class="num">Leads</th><th class="num">Leads/Imóveis</th></tr></thead>
+          <tbody>${rel.faixaValor.map(r => `<tr><td>${esc(r.label)}</td><td class="num">${r.imoveis}</td><td class="num"><strong>${r.leads}</strong></td><td class="num">${r.imoveis > 0 ? (r.leads / r.imoveis).toFixed(1).replace('.', ',') : '0,0'}</td></tr>`).join('')}</tbody></table>
+        </div>
+
+        <div class="section"><div class="section-title">5. Leads nos Últimos 30 Dias</div><div class="card">${svg30Dias(rel.leads30Dias, 690, 230)}</div></div>
+
+        <div>
+          <div class="section-title">Destaques — ${rel.top20Imoveis.length} Imóveis com Mais Leads</div>
+          <table class="data"><thead><tr><th style="width:28px;">#</th><th>Imóvel e Detalhes</th><th class="num">Leads</th></tr></thead>
+          <tbody>${rel.top20Imoveis.map((it, idx) => {
+            const loc = [it.endereco, it.numero ? 'nº ' + it.numero : '', it.complemento, it.bairro ? '(' + it.bairro + ')' : ''].filter(Boolean).join(', ');
+            const det = [it.tipo, it.finalidade, it.quartos ? it.quartos + ' quartos' : '', it.areaUtil ? it.areaUtil + ' m²' : '', it.preco].filter(Boolean).join(' • ');
+            return `<tr><td>${idx + 1}</td><td><div><strong>${esc(it.nome)}</strong> ${it.codigo ? `[${esc(it.codigo)}]` : ''}</div>${loc ? `<div class="sub-linha">${esc(loc)}</div>` : ''}${det ? `<div class="sub-linha">${esc(det)}</div>` : ''}</td><td class="num"><strong>${it.leads}</strong></td></tr>`;
+          }).join('')}</tbody></table>
+        </div>
+
+        <script>window.onload = () => { setTimeout(() => window.print(), 400); };<\/script>
+      </body></html>`);
+      win.document.close();
+    });
   </script>
 </body>
 </html>
