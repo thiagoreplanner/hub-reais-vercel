@@ -1335,15 +1335,25 @@
 
       const dataEmissao = new Date().toLocaleDateString('pt-BR');
       const win = window.open('', '_blank');
-      win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8">
+      if (!win) {
+        alert('O navegador bloqueou a janela do relatório. Libere os pop-ups deste site e tente novamente.');
+        return;
+      }
+      win.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
         <title>Relatorio_Desempenho_${esc(rel.corretorFormatado)}</title>
         <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
         <style>
-          @page { size: A4 portrait; margin: 12mm 14mm; }
+          /* margin: 0 tira o espaço onde o navegador escreve data, título, URL e nº da página.
+             A margem visível vem da tabela .pagina e se repete em todas as folhas. */
+          @page { size: A4 portrait; margin: 0; }
           * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-          body { font-family: 'Nunito', sans-serif; color: #1e293b; background: #ffffff; margin: 0; padding: 20px; font-size: 11px; line-height: 1.4; }
+          body { font-family: 'Nunito', sans-serif; color: #1e293b; background: #e5e7eb; margin: 0; padding: 20px 0; font-size: 11px; line-height: 1.4; }
+          table.pagina { width: 210mm; margin: 0 auto; border-collapse: collapse; table-layout: fixed; background: #ffffff; box-shadow: 0 4px 18px rgba(0,0,0,0.15); }
+          table.pagina > thead > tr > td, table.pagina > tfoot > tr > td { height: 12mm; padding: 0; }
+          table.pagina > tbody > tr > td { padding: 0 14mm; vertical-align: top; }
           @media print {
-            body { padding: 0; margin: 0; }
+            body { background: #ffffff; padding: 0; }
+            table.pagina { width: 100%; box-shadow: none; }
           }
           .header { border-bottom: 2px solid #1e3a5f; padding-bottom: 11px; margin-bottom: 13px; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
           .header-brand { display: flex; align-items: center; gap: 14px; }
@@ -1371,6 +1381,10 @@
           .num { text-align: right !important; }
           .sub-linha { font-size: 9.5px; color: #64748b; margin-top: 2px; }
         </style></head><body>
+        <table class="pagina">
+        <thead><tr><td></td></tr></thead>
+        <tfoot><tr><td></td></tr></tfoot>
+        <tbody><tr><td>
         <div class="header">
           <div class="header-brand">
             ${rel.logoUrl ? `<img class="logo-img" src="${esc(rel.logoUrl)}" />` : ''}
@@ -1392,7 +1406,7 @@
 
         <div class="hub-strip">
           ${rel.dadosHub ? `<span><strong>Leads desde:</strong> ${esc(rel.dadosHub.leadsDesde)}</span><span><strong>Leads/dia:</strong> ${esc(rel.dadosHub.leadsPorDia)}</span><span><strong>Último lead:</strong> ${esc(rel.dadosHub.ultimoLead)}</span>` : ''}
-          <span><strong>Ritmo:</strong> ${esc(rel.funilRitmo)}</span>
+          ${rel.funilRitmo ? `<span><strong>Ritmo:</strong> ${esc(rel.funilRitmo)}</span>` : ''}
         </div>
 
         <div class="section-card-only">
@@ -1400,16 +1414,16 @@
           <div class="card">${svgBarras(rel.bairros, 'leads', '#1e3a5f', 680, 145)}</div>
         </div>
 
-        <div class="section">
+        <div class="section-card-only">
           <div class="section-title">2. Desempenho por Finalidade</div>
           <div class="card">${svgDuplo(rel.finalidade, 680, 130)}</div>
           <table class="data">
-            <thead><tr><th>Finalidade</th><th class="num">Imóveis</th><th class="num">Leads</th><th class="num">Leads/Imóveis</th></tr></thead>
+            <thead><tr><th>Finalidade</th><th class="num">Imóveis</th><th class="num">Leads</th><th class="num">Leads/Imóvel</th></tr></thead>
             <tbody>${rel.finalidade.map(r => `<tr><td>${esc(r.label)}</td><td class="num">${r.imoveis}</td><td class="num"><strong>${r.leads}</strong></td><td class="num">${r.imoveis > 0 ? (r.leads / r.imoveis).toFixed(1).replace('.', ',') : '0,0'}</td></tr>`).join('')}</tbody>
           </table>
         </div>
 
-        <div class="section">
+        <div class="section-card-only">
           <div class="section-title">3. Eficiência por Faixa de Leads</div>
           <div class="card">${svgDuplo(rel.faixaLeads, 680, 150)}</div>
           <table class="data">
@@ -1418,11 +1432,11 @@
           </table>
         </div>
 
-        <div class="section">
+        <div class="section-card-only">
           <div class="section-title">4. Distribuição por Faixa de Valor (Venda)</div>
           <div class="card">${svgDuplo(rel.faixaValor, 680, 170)}</div>
           <table class="data">
-            <thead><tr><th>Faixa de Valor</th><th class="num">Imóveis</th><th class="num">Leads</th><th class="num">Leads/Imóveis</th></tr></thead>
+            <thead><tr><th>Faixa de Valor</th><th class="num">Imóveis</th><th class="num">Leads</th><th class="num">Leads/Imóvel</th></tr></thead>
             <tbody>${rel.faixaValor.map(r => `<tr><td>${esc(r.label)}</td><td class="num">${r.imoveis}</td><td class="num"><strong>${r.leads}</strong></td><td class="num">${r.imoveis > 0 ? (r.leads / r.imoveis).toFixed(1).replace('.', ',') : '0,0'}</td></tr>`).join('')}</tbody>
           </table>
         </div>
@@ -1433,7 +1447,7 @@
         </div>
 
         <div class="section">
-          <div class="section-title">Destaques — ${rel.top20Imoveis.length} Imóveis com Mais Leads</div>
+          <div class="section-title">6. Destaques — ${rel.top20Imoveis.length} Imóveis com Mais Leads</div>
           <table class="data">
             <thead><tr><th style="width:32px;text-align:center;">#</th><th>Imóvel e Detalhes</th><th class="num">Leads</th></tr></thead>
             <tbody>${rel.top20Imoveis.map((it, idx) => {
@@ -1445,11 +1459,14 @@
         </div>
 
         <div class="section-card-only">
-          <div class="section-title">6. Imóveis com maior quantidade de leads</div>
+          <div class="section-title">7. Imóveis com maior quantidade de leads</div>
           <div class="card">${svgBarras(rel.top20Imoveis.slice(0, 10), 'leads', '#2b547e', 680, 250)}</div>
         </div>
 
-        <script>window.onload = () => { setTimeout(() => window.print(), 450); };<\/script>
+        </td></tr></tbody>
+        </table>
+
+        <script>window.onload = async () => { await document.fonts.ready; setTimeout(() => window.print(), 450); };<\/script>
       </body></html>`);
       win.document.close();
     });
