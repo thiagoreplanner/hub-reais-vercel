@@ -14,6 +14,21 @@ function limparCodigo(val) {
   return String(val).replace(/^-\s*/, '').trim();
 }
 
+// "00123", "- 123" e "123" são o mesmo imóvel
+function chaveCodigo(val) {
+  const cod = limparCodigo(val).toUpperCase();
+  return cod.replace(/^0+(?=.)/, '');
+}
+
+// A Vercel roda em UTC; sem isto, depois das 21h o servidor já está no dia seguinte
+function hojeNoBrasil() {
+  const iso = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Fortaleza', year: 'numeric', month: '2-digit', day: '2-digit'
+  }).format(new Date());
+  const [a, m, d] = iso.split('-').map(Number);
+  return new Date(a, m - 1, d);
+}
+
 function parseNumero(str) {
   const limpo = String(str || '')
     .replace(/R\$/gi, '')
@@ -159,11 +174,18 @@ module.exports = async function handler(req, res) {
       const titulosAbas = (meta.data.sheets || []).map(s => s.properties.title);
 
       const alvoNorm = norm(corretorSel);
-      const abaCorretorNome = titulosAbas.find(t => norm(t) === alvoNorm)
-        || titulosAbas.find(t => alvoNorm.startsWith(norm(t)) || norm(t).startsWith(alvoNorm.slice(0, 28)));
+      // Nunca usa uma aba de sistema como carteira; entre nomes parecidos, vence o mais longo
+      const abasSistema = ['dashboard', 'hub', 'leads', 'dados', 'graficos', 'logo', 'origem', 'leads por corretor', 'leads por bairro'];
+      const abasCorretores = titulosAbas.filter(t => !abasSistema.includes(norm(t)));
+      const abaCorretorNome = !alvoNorm ? undefined : (
+        abasCorretores.find(t => norm(t) === alvoNorm)
+        || abasCorretores
+          .filter(t => alvoNorm.startsWith(norm(t)) || norm(t).startsWith(alvoNorm.slice(0, 28)))
+          .sort((a, b) => b.length - a.length)[0]
+      );
 
       const ranges = [
-        'HUB!A2:Q',
+        'HUB!A1:Q',
         'Dados!A1:Z',
         'Logo!A1:C',
         'Leads por Corretor!A4:F'
@@ -226,7 +248,7 @@ module.exports = async function handler(req, res) {
           areaUtil: String(r[9] || '').trim(),
           leads: 0
         };
-        if (cod) mapaImoveis.set(cod, item);
+        mapaImoveis.set(chaveCodigo(cod) || 'sem-codigo-' + i, item);
       }
 
       const dtIni = converterData(dataIniStr);
@@ -236,7 +258,7 @@ module.exports = async function handler(req, res) {
 
       const mapaLeadsPorCod = new Map();
       const mapa30Dias = new Map();
-      const hoje = new Date();
+      const hoje = hojeNoBrasil();
       for (let d = 29; d >= 0; d--) {
         const dt = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - d);
         const chaveDia = String(dt.getDate()).padStart(2, '0') + '/' + String(dt.getMonth() + 1).padStart(2, '0');
@@ -291,11 +313,11 @@ module.exports = async function handler(req, res) {
       }
 
       mapaLeadsPorCod.forEach((qtd, cod) => {
-        const im = mapaImoveis.get(cod) || mapaImoveis.get(cod.replace(/^0+/, ''));
+        const im = mapaImoveis.get(chaveCodigo(cod));
         if (im) {
           im.leads += qtd;
         } else {
-          mapaImoveis.set(cod, {
+          mapaImoveis.set(chaveCodigo(cod), {
             codigo: cod,
             nome: 'Imóvel ' + cod,
             tipo: '',
@@ -323,7 +345,7 @@ module.exports = async function handler(req, res) {
       const mapFaixaValor = new Map();
 
       todosImoveis.forEach(im => {
-        if (im.leads > 0 && im.bairro) {
+        if (im.leads > 0 && im.bairro && im.bairro !== 'Não informado') {
           mapBairros.set(im.bairro, (mapBairros.get(im.bairro) || 0) + im.leads);
         }
         const fin = im.finalidade || 'Venda';
@@ -375,7 +397,17 @@ module.exports = async function handler(req, res) {
         .sort((a, b) => b.leads - a.leads)
         .slice(0, 20);
 
+      const dataBr = d => d.toLocaleDateString('pt-BR');
+      let periodo = 'Todo o período';
+      if (dtIni || dtFim) {
+        if (!usouDados) periodo = 'Todo o período (filtro de datas não aplicado)';
+        else if (dtIni && dtFim) periodo = dataBr(dtIni) + ' a ' + dataBr(dtFim);
+        else if (dtIni) periodo = 'A partir de ' + dataBr(dtIni);
+        else periodo = 'Até ' + dataBr(dtFim);
+      }
+
       return res.status(200).json({
+        periodo,
         corretorFormatado: formatarNomeCorretor(corretorSel),
         corretorOriginal: corretorSel,
         logoUrl,
@@ -397,7 +429,7 @@ module.exports = async function handler(req, res) {
     const batch = await sheets.spreadsheets.values.batchGet({
       spreadsheetId,
       ranges: [
-        'HUB!A2:Q',
+        'HUB!A1:Q',
         'Leads por Bairro!A4:Z',
         'Leads por Corretor!A4:Z'
       ]

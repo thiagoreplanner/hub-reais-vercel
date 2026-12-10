@@ -665,6 +665,7 @@
             </div>
             <div style="text-align:right; font-size:13px; color:var(--text-secondary);">
               <div><strong>Emissão:</strong> <span id="rel-data-emissao">—</span></div>
+              <div><strong>Período:</strong> <span id="rel-periodo">—</span></div>
             </div>
           </div>
 
@@ -809,11 +810,11 @@
       const { headers, rows } = STATE.data.hub;
       const idxCotas = headers.findIndex(h => h.toLowerCase().includes('cota'));
       const idxAtivos = headers.findIndex(h => h.toLowerCase().includes('ativo') || h.toLowerCase().includes('imóve') || h.toLowerCase().includes('imove'));
-      const idxLeads = headers.findIndex(h => h.toLowerCase().includes('lead'));
+      const idxLeads = headers.findIndex(h => h.trim().toLowerCase() === 'leads hub'); // "Leads desde" é uma data
 
       const cCotas = idxCotas >= 0 ? idxCotas : 2;
       const cAtivos = idxAtivos >= 0 ? idxAtivos : 3;
-      const cLeads = idxLeads >= 0 ? idxLeads : 4;
+      const cLeads = idxLeads >= 0 ? idxLeads : 6;
 
       let totalCotas = 0, totalAtivos = 0, totalLeads = 0;
       let alta = 0, media = 0, baixa = 0;
@@ -1092,6 +1093,7 @@
     function renderizarRelatorioNaTela(rel) {
       $('rel-nome-corretor').textContent = rel.corretorFormatado;
       $('rel-data-emissao').textContent = new Date().toLocaleDateString('pt-BR');
+      $('rel-periodo').textContent = rel.periodo || '—';
 
       if (rel.logoUrl) {
         $('rel-logo-img').src = rel.logoUrl;
@@ -1394,7 +1396,7 @@
               <div class="chamada">Diagnóstico RE.AI.s elaborado pela Equipe de Sucesso do Cliente.</div>
             </div>
           </div>
-          <div class="emissao"><strong>Emissão:</strong> ${dataEmissao}</div>
+          <div class="emissao"><strong>Emissão:</strong> ${dataEmissao}${rel.periodo ? `<br><strong>Período:</strong> ${esc(rel.periodo)}` : ''}</div>
         </div>
 
         <div class="kpis">
