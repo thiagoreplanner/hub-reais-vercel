@@ -1,0 +1,23 @@
+{
+  "name": "hub-reais-vercel",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Painel operacional HUB RE.AI.S para gestão de leads imobiliários",
+  "scripts": {
+    "dev": "vercel dev",
+    "deploy": "vercel --prod",
+    "lint": "eslint api/**/*.js index.html",
+    "format": "prettier --write api/**/*.js index.html"
+  },
+  "dependencies": {
+    "googleapis": "^140.0.0"
+  },
+  "devDependencies": {
+    "eslint": "^8.56.0",
+    "prettier": "^3.2.5",
+    "vercel": "^33.5.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
