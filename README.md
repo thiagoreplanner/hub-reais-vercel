@@ -13,9 +13,9 @@ Painel para gestão e visualização de leads imobiliários, consumindo dados do
 - **Gráfico interativo** — Top 10 por volume (Chart.js)
 - **Tabela ordenável e filtrável** — Busca textual, filtro por status, ordenação por coluna
 - **Exportação CSV** — Download dos dados filtrados
-- **Auto-atualização** — Configurável (5/15/30 min)
+- **Auto-atualização** — Configurável (5/15/30 min); a troca do intervalo vale imediatamente
 - **Cache server-side** — 1 minuto para reduzir chamadas ao Google Sheets
-- **Acessibilidade (WCAG 2.1 AA)** — Navegação por teclado, ARIA labels, contraste adequado
+- **Acessibilidade (WCAG 2.1 AA)** — Navegação por teclado, ARIA labels (`aria-sort` nas colunas), contraste adequado
 - **Design responsivo** — Mobile-first, funciona em qualquer dispositivo
 
 ## 📁 Estrutura do Projeto
@@ -24,11 +24,17 @@ Painel para gestão e visualização de leads imobiliários, consumindo dados do
 hub-vercel/
 ├── api/
 │   └── hub.js          # Serverless function (Vercel API)
-├── index.html          # Frontend (single-file, sem build)
+├── public/
+│   └── index.html      # Frontend (single-file, sem build) — único arquivo servido publicamente
 ├── package.json        # Dependências e scripts
-├── .env.local          # Variáveis de ambiente (não versionar!)
+├── vercel.json         # Headers de segurança (CSP etc.), região e limites
+├── .env.example        # Modelo das variáveis de ambiente
+├── .env.local          # Variáveis reais (NUNCA versionar!)
 ├── .gitignore
 └── README.md
+
+> O frontend fica em `public/` de propósito: assim `package.json`, `vercel.json`, `README.md` e demais
+> arquivos do projeto **não** ficam acessíveis pela internet.
 ```
 
 ## ⚙️ Configuração
@@ -40,7 +46,7 @@ hub-vercel/
 | `GOOGLE_CLIENT_EMAIL` | ✅ | Email da Service Account do Google Cloud |
 | `GOOGLE_PRIVATE_KEY` | ✅ | Chave privada (com `\n` literais ou quebras de linha reais) |
 | `GOOGLE_SHEET_ID` | ✅ | ID da planilha Google Sheets (da URL) |
-| `DASHBOARD_PASSWORD` | ❌ | Senha para acessar o painel (se omitido, acesso livre) |
+| `DASHBOARD_PASSWORD` | ⚠️ recomendada | Senha do painel. **Se omitido, qualquer pessoa com o link vê os dados** — defina sempre em produção |
 
 ### Google Sheets — Estrutura Esperada
 
@@ -117,19 +123,25 @@ Edite o `<select id="intervalo-sync">` no `index.html` para adicionar/remover op
 
 ### Ranges da Planilha
 
-Em `api/hub.js`, ajuste o objeto `SHEET_RANGES`:
+Em `api/hub.js`, ajuste o objeto `SHEET_RANGES` (nomes de abas com espaço vão entre aspas simples, o helper `aba()` já faz isso):
 
 ```js
 const SHEET_RANGES = {
-  hub: "HUB!A1:Q200",
-  porBairro: "Leads por Bairro!A3:B500",
-  porCorretor: "Leads por Corretor!A3:F2000",
+  hub: aba('HUB', 'A1:Q200'),
+  porBairro: aba('Leads por Bairro', 'A3:B500'),
+  porCorretor: aba('Leads por Corretor', 'A3:F2000'),
 };
 ```
 
+> ⚠️ A aba HUB é lida só até a linha 200. Se passar disso, aumente o range.
+
 ## 🔒 Segurança
 
-- **Senha apenas no header** — Não vai em query string/logs
+- **Senha apenas no header** — Não vai em query string/logs (enviada com `encodeURIComponent`, então aceita acentos)
+- **Comparação de senha em tempo constante** (`crypto.timingSafeEqual`)
+- **Erros internos não vazam** — detalhes técnicos ficam só no log da Vercel
+- **CSP e demais headers** configurados no `vercel.json`
+- **Exportação CSV protegida** contra injeção de fórmulas (`=`, `+`, `@`)
 - **Variáveis sensíveis apenas no servidor** — `GOOGLE_PRIVATE_KEY` nunca exposto no frontend
 - **CORS** — A API roda no mesmo domínio (Vercel), sem CORS extra
 - **Rate limiting implícito** — Cache de 1 min reduz carga no Google Sheets
@@ -137,7 +149,7 @@ const SHEET_RANGES = {
 ## 📱 Acessibilidade
 
 - Skip link para pular direto ao conteúdo
-- Navegação completa por teclado (Tab, Enter, Espaço, Escape)
+- Navegação completa por teclado (Tab, Enter, Espaço)
 - ARIA labels, roles e live regions
 - Contraste WCAG AA em todos os elementos
 - Suporte a `prefers-reduced-motion`
@@ -152,6 +164,8 @@ const SHEET_RANGES = {
 | `ENV ... ausentes` | Variáveis não configuradas | Adicione no Vercel Dashboard → Settings → Env Variables |
 | Tela de senha não sai | `DASHBOARD_PASSWORD` não bate | Confira se a variável está exata (sem espaços extras) |
 | Gráfico não carrega | Chart.js bloqueado | Verifique CSP / bloqueadores de anúncio |
+| `Credenciais do Google inválidas` | `GOOGLE_PRIVATE_KEY` mal colada | Cole a chave inteira, com `\n` literais ou quebras reais |
+| `Intervalo inválido na planilha` | Aba renomeada/inexistente | Os nomes devem ser exatamente `HUB`, `Leads por Bairro`, `Leads por Corretor` |
 
 ## 📄 Licença
 
