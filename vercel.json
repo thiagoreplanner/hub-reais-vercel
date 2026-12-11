@@ -2,9 +2,11 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "name": "hub-reais-vercel",
   "framework": null,
-  "buildCommand": "echo 'No build step required'",
-  "devCommand": "vercel dev",
+  "buildCommand": null,
   "installCommand": "npm install",
+  "outputDirectory": ".",
+  "cleanUrls": true,
+  "trailingSlash": false,
   "regions": ["gru1"],
   "functions": {
     "api/hub.js": {
