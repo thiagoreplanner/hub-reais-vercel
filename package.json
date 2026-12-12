@@ -18,6 +18,6 @@
     "vercel": "^33.5.0"
   },
   "engines": {
-    "node": "20.x"
+    "node": "26.x"
   }
 }
