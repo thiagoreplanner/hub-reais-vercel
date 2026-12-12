@@ -80,7 +80,7 @@ function avaliarPrecoEFinalidade(valor, contextoTexto) {
   const indicaAluguel = /\b(aluguel|locacao|locação|loc-)\b/i.test(ctx);
   const finalidade = (indicaAluguel || num <= 30000) ? 'Aluguel' : 'Venda';
   return {
-    finalidade: finalidade,
+    finalidade,
     precoNumerico: num,
     precoFormatado: 'R$ ' + Math.round(num).toLocaleString('pt-BR')
   };
